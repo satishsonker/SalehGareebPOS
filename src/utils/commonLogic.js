@@ -42,7 +42,7 @@ export const commonLogic = {
       [3000, 'A+', 14],
       [3500, 'A', 17],
       [5000, 'AA', 25],
-      [100000, 'AAA', 30]
+      [100000, 'AAA', 3000]
     ];
 
     const [_, grade, maxCrystalPackets] =

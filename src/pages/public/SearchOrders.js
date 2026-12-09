@@ -294,8 +294,11 @@ function OrderCard({ order, onViewClick, onActionClick, onCustomerHistoryClick }
                 <div className="so-card__order">
                     <span>ORDER NO.</span>
                     <strong>
-                        {order?.orderNo ?? order?.id ?? "-"} - {order?.qty ?? 0} Qty
-                    </strong>
+                        {order?.orderNo ?? order?.id ?? "-"} - {order?.qty ?? 0} Qty 
+                    </strong> -
+                    <div className="so-card__status so-card__status--partialdelivered ">
+                        {order.customerClass || 'Regular'} Customer
+                    </div>
                     {order?.orderDetails?.some(item => item.packingType) && <small className="so-packing-types">{['Packet', 'Hanger'].map(type => { const count = order.orderDetails.filter(item => item.packingType === type).length; return count ? <span key={type}>{type} × {count}</span> : null; })}</small>}
                 </div>
 

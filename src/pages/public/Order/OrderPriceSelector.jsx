@@ -14,7 +14,7 @@ import Modal from "../../../components/Modal/Modal";
 import { getCachedOrderPrices } from "../../../services/api/orderPriceApi";
 import { commonLogic } from "../../../utils/commonLogic";
 
-const MAX_ORDER_QTY = 30;
+const MAX_ORDER_QTY = 200;
 
 const EMPTY_PRICE_MODEL = {
     price: 0,
@@ -689,10 +689,12 @@ export default function OrderPriceSelector({
                                     <span className="ops-control-label">
                                         Crystal Packets
                                     </span>
-                                    <span className="ops-control-value">
-                                        Max{" "}
-                                        {calculatedMaxCrystalPackets}
-                                    </span>
+                                   {!selectedPrice.isCustom && selectedPrice.price<=5000 && (
+                                        <span className="ops-control-value">
+                                            Max{" "}
+                                            {calculatedMaxCrystalPackets}
+                                        </span>
+                                    )}
                                 </div>
 
                                 <div className="ops-counter">
