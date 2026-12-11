@@ -51,7 +51,6 @@
 
 @media print {
   @page order-invoice { size: A4 portrait; margin: 8mm; }
-  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
   .invoice-print { page: order-invoice; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; color: #111827 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .invoice-print__sheet { width: 100% !important; max-width: none !important; margin: 0 !important; }
   .invoice-lines { width: 100% !important; }

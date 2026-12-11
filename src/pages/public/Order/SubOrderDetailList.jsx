@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./SubOrderDetailList.css";
 import { FiEdit2, FiLayers, FiBox, FiTrash2, FiSettings } from "react-icons/fi";
 import { commonLogic } from "../../../utils/commonLogic";
+import DirhamSymbol from "../../../components/Symbols/DirhamSymbol";
 
 export default function SubOrderDetailList({ order, setOrder, setWorkTypeSelectorModalOpen, workTypeList }) {
 
@@ -115,7 +116,7 @@ export default function SubOrderDetailList({ order, setOrder, setWorkTypeSelecto
                             </div>
 
                             <div className="subOrderDetailList-item__price">
-                                <span className="currency">AED</span>
+                                <span className="currency"><DirhamSymbol symbolOnly /></span>
                                 <span>{subOrder.price}</span>
                             </div>
                         </div>

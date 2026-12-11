@@ -297,6 +297,19 @@ export default function MeasurementPopup({ order, onClose, onSaved }) {
     }
   };
 
+  const handlePrint = () => {
+    const cleanup = () => document.body.classList.remove('measurement-printing');
+    document.body.classList.add('measurement-printing');
+    window.addEventListener('afterprint', cleanup, { once: true });
+    try {
+      window.print();
+    } catch (printError) {
+      window.removeEventListener('afterprint', cleanup);
+      cleanup();
+      setError(printError.message || 'Could not open the print dialog.');
+    }
+  };
+
   if (!currentOrder) return null;
   const imageSrc = imageUrl(measurement.modelImageUrl);
   const customerName = currentOrder.customerName || [currentOrder.customer?.firstName, currentOrder.customer?.lastName].filter(Boolean).join(' ') || '—';
@@ -422,7 +435,7 @@ export default function MeasurementPopup({ order, onClose, onSaved }) {
       {(error || notice) && <div className={`measurement-popup__message ${error ? 'is-error' : 'is-success'}`} role={error ? 'alert' : 'status'}>{error || notice}</div>}
       <div className="measurement-popup__footer">
         <span>Order #{currentOrder.orderNo || currentOrder.id}</span>
-        <div><button className="measurement-popup__print" type="button" onClick={() => window.print()} disabled={loading || !printSubOrders.length}><FiPrinter /> Print all slips (6 × 4)</button>
+        <div><button className="measurement-popup__print" type="button" onClick={handlePrint} disabled={loading || !printSubOrders.length}><FiPrinter /> Print all slips (6 × 4)</button>
           <button className="measurement-popup__close" type="button" onClick={onClose} disabled={saving}>Close</button>
           <button className="measurement-popup__save" type="button" onClick={handleSave} disabled={saving || loading || uploading || !selectedSubOrder}>
             {saving ? <FiLoader className="so-button-spinner" /> : <FiSave />} {saving ? 'Saving…' : 'Save Measurement'}

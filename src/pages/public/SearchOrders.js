@@ -25,6 +25,7 @@ import {
 } from "react-icons/fi";
 import { getOrders, getOrderById, getCustomerOrders, deliverSubOrders } from "../../services/api/ordersApi";
 import Modal from "../../components/Modal/Modal";
+import DirhamSymbol from "../../components/Symbols/DirhamSymbol";
 import PaymentPopup from "./PaymentPopup";
 import MeasurementPopup from "./MeasurementPopup";
 import StatusPopup from "./StatusPopup";
@@ -370,7 +371,7 @@ function OrderCard({ order, onViewClick, onActionClick, onCustomerHistoryClick }
                     <div className="so-detail__content">
                         <span>Total Amount</span>
                         <strong>
-                            ₹{formatAmount(order?.totalInvoiced)}
+                            <DirhamSymbol amount={formatAmount(order?.totalInvoiced)} />
                         </strong>
                     </div>
                 </div>
@@ -382,7 +383,7 @@ function OrderCard({ order, onViewClick, onActionClick, onCustomerHistoryClick }
                     <div className="so-detail__content">
                         <span>Advance Amount</span>
                         <strong>
-                            ₹{formatAmount(order?.advanceAmount)}
+                            <DirhamSymbol amount={formatAmount(order?.advanceAmount)} />
                         </strong>
                     </div>
                 </div>
@@ -692,13 +693,13 @@ function SearchOrders() {
             const packedItems = selectedOrder.orderDetails || [];
             const maxBalance = Math.max(0, Number(selectedOrder.balanceAmount ?? selectedOrder.balanceDue ?? 0));
             return <div className="so-modal__content so-delivery-popup">
-                <div className="so-delivery-summary"><div><span>Order</span><strong>{selectedOrder.orderNo}</strong></div><div><span>Remaining balance</span><strong>AED {formatAmount(maxBalance)}</strong></div></div>
+                <div className="so-delivery-summary"><div><span>Order</span><strong>{selectedOrder.orderNo}</strong></div><div><span>Remaining balance</span><strong><DirhamSymbol amount={formatAmount(maxBalance)} /></strong></div></div>
                 <h3><FiTruck /> Select packed suborders to deliver</h3>
                 <div className="so-delivery-items">{packedItems.map(item => { const isPacked = normalizeStatus(item.statusStr || item.status) === 'packing'; return <label key={item.id} className={`so-delivery-item ${isPacked ? '' : 'is-unavailable'}`}>
                     <input type="checkbox" disabled={!isPacked} checked={deliveryIds.includes(item.id)} onChange={event => setDeliveryIds(ids => event.target.checked ? [...ids, item.id] : ids.filter(id => id !== item.id))} />
-                    <span><strong>{item.orderNo}</strong><small>{item.statusStr || item.status} · AED {formatAmount(item.totalAmount)}{isPacked ? ' · Ready to deliver' : ' · Must be packed before delivery'}</small></span>
+                    <span><strong>{item.orderNo}</strong><small>{item.statusStr || item.status} · <DirhamSymbol amount={formatAmount(item.totalAmount)} />{isPacked ? ' · Ready to deliver' : ' · Must be packed before delivery'}</small></span>
                 </label>;})}</div>
-                <div className="so-delivery-payment"><label>Payment received (optional)<input type="number" min="0" max={maxBalance} step="0.01" value={deliveryPayment.amount} onChange={event => setDeliveryPayment(value => ({ ...value, amount: event.target.value }))} placeholder={`Max AED ${formatAmount(maxBalance)}`} /></label>
+                <div className="so-delivery-payment"><label>Payment received (optional)<input type="number" min="0" max={maxBalance} step="0.01" value={deliveryPayment.amount} onChange={event => setDeliveryPayment(value => ({ ...value, amount: event.target.value }))} placeholder={`Max ${formatAmount(maxBalance)}`} /></label>
                     <label>Payment method<select value={deliveryPayment.mode} onChange={event => setDeliveryPayment(value => ({ ...value, mode: event.target.value }))}><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>VISA</option></select></label>
                     <label>Reference<input value={deliveryPayment.reference} onChange={event => setDeliveryPayment(value => ({ ...value, reference: event.target.value }))} placeholder="Optional receipt/reference" /></label>
                 </div>
@@ -740,22 +741,22 @@ function SearchOrders() {
                     <div className="so-modal__metric pp-summary-item pp-summary-item--total">
                         <FiDollarSign className="pp-summary-item__icon" />
                         <span>Total Amount</span>
-                        <strong>AED {formatAmount(selectedOrder.totalAmount ?? selectedOrder.totalInvoiced)}</strong>
+                        <strong><DirhamSymbol amount={formatAmount(selectedOrder.totalAmount ?? selectedOrder.totalInvoiced)} /></strong>
                     </div>
                     <div className="so-modal__metric pp-summary-item pp-summary-item--settled">
                         <FiCreditCard className="pp-summary-item__icon" />
                         <span>Advance</span>
-                        <strong>AED {formatAmount(selectedOrder.advanceAmount)}</strong>
+                        <strong><DirhamSymbol amount={formatAmount(selectedOrder.advanceAmount)} /></strong>
                     </div>
                     <div className="so-modal__metric pp-summary-item pp-summary-item--settled">
                         <FiCreditCard className="pp-summary-item__icon" />
-                        <span>Paid</span>
-                        <strong>AED {formatAmount(selectedOrder.totalPaid ?? selectedOrder.advanceAmount)}</strong>
+                        <span>Total Paid</span>
+                        <strong><DirhamSymbol amount={formatAmount(selectedOrder.totalPaid ?? selectedOrder.advanceAmount)} /></strong>
                     </div>
                     <div className="so-modal__metric pp-summary-item pp-summary-item--due">
                         <FiDollarSign className="pp-summary-item__icon" />
                         <span>Balance</span>
-                        <strong>AED {formatAmount(selectedOrder.balanceAmount)}</strong>
+                        <strong><DirhamSymbol amount={formatAmount(selectedOrder.balanceAmount)} /></strong>
                     </div>
                     <div className="so-modal__metric pp-summary-item pp-summary-item--order">
                         <FiClipboard className="pp-summary-item__icon" />
@@ -795,9 +796,9 @@ function SearchOrders() {
                                     <p>{item.description || "No description provided."}</p>
                                     <div className="so-modal__item-grid">
                                         <div><span>Crystal Packets</span><strong>{item.crystalPackets ?? 0}</strong></div>
-                                        <div><span>Subtotal</span><strong>₹{formatAmount(item.subtotalAmount)}</strong></div>
-                                        <div><span>VAT</span><strong>₹{formatAmount(item.vatAmount)}</strong></div>
-                                        <div><span>Total</span><strong>₹{formatAmount(item.totalAmount)}</strong></div>
+                                        <div><span>Subtotal</span><strong><DirhamSymbol amount={formatAmount(item.subtotalAmount)} /></strong></div>
+                                        <div><span>VAT</span><strong><DirhamSymbol amount={formatAmount(item.vatAmount)} /></strong></div>
+                                        <div><span>Total</span><strong><DirhamSymbol amount={formatAmount(item.totalAmount)} /></strong></div>
                                     </div>
                                     {item.workTypes && item.workTypes.length > 0 && (
                                         <div className="so-modal__tags">
@@ -828,7 +829,7 @@ function SearchOrders() {
                             <div className="so-order-payment-history__main"><strong>{payment.entryType || payment.type || "Payment"}</strong><span>{formatDate(payment.transactionDate || payment.date)}{payment.paymentMode || payment.method ? ` · ${payment.paymentMode || payment.method}` : ""}</span>
                                 {(payment.reference || payment.remarks || payment.note) && <small>{[payment.reference, payment.remarks || payment.note].filter(Boolean).join(" · ")}</small>}
                             </div>
-                            <strong className="so-order-payment-history__amount">AED {formatAmount(payment.amount)}</strong>
+                            <strong className="so-order-payment-history__amount"><DirhamSymbol amount={formatAmount(payment.amount)} /></strong>
                         </article>)}
                     </div> : <div className="so-modal__empty">No payment history is recorded for this order.</div>}
                 </div>}
@@ -1003,11 +1004,11 @@ function SearchOrders() {
             )}
             <Modal isOpen={customerHistoryOpen} onClose={() => setCustomerHistoryOpen(false)} title="Customer Balance & Order History" size="xlarge" className="so-modal">
                 {customerHistoryLoading ? <div className="so-state"><div className="so-spinner" /><span>Loading customer orders…</span></div> : customerHistoryError ? <div className="so-modal__error">{customerHistoryError}</div> : <div className="so-customer-history">
-                    <div className="so-customer-history__total"><span>Total customer balance</span><strong>AED {formatAmount(customerHistory.reduce((sum, item) => sum + Number(item.balanceDue || 0), 0))}</strong></div>
+                    <div className="so-customer-history__total"><span>Total customer balance</span><strong><DirhamSymbol amount={formatAmount(customerHistory.reduce((sum, item) => sum + Number(item.balanceDue || 0), 0))} /></strong></div>
                     {customerHistory.map(order => <article className="so-customer-history__order" key={order.id}>
-                        <header><strong>#{order.orderNo}</strong><span>{getStatusLabel(order.statusStr || order.status)}</span><b>Balance AED {formatAmount(order.balanceDue)}</b></header>
-                        <small>{formatDate(order.orderDate)} · Total AED {formatAmount(order.totalInvoiced)} · Paid AED {formatAmount(order.totalPaid)}</small>
-                        <div className="so-customer-history__items">{(order.orderDetails || []).map(item => <span key={item.id}>{item.orderNo}: {getStatusLabel(item.statusStr || item.status)}{item.packingType ? ` · ${item.packingType}` : ''} · AED {formatAmount(item.totalAmount)}</span>)}</div>
+                        <header><strong>#{order.orderNo}</strong><span>{getStatusLabel(order.statusStr || order.status)}</span><b>Balance <DirhamSymbol amount={formatAmount(order.balanceDue)} /></b></header>
+                        <small>{formatDate(order.orderDate)} · Total <DirhamSymbol amount={formatAmount(order.totalInvoiced)} /> · Paid <DirhamSymbol amount={formatAmount(order.totalPaid)} /></small>
+                        <div className="so-customer-history__items">{(order.orderDetails || []).map(item => <span key={item.id}>{item.orderNo}: {getStatusLabel(item.statusStr || item.status)}{item.packingType ? ` · ${item.packingType}` : ''} · <DirhamSymbol amount={formatAmount(item.totalAmount)} /></span>)}</div>
                     </article>)}
                     {!customerHistory.length && <div className="so-modal__empty">No customer orders found.</div>}
                 </div>}

@@ -5,6 +5,7 @@ import {
   FiCalendar, FiCreditCard, FiPhone, FiSearch, FiUser,
 } from 'react-icons/fi';
 import Modal from '../../../components/Modal/Modal';
+import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
 import { useNotification } from '../../../components/Notification';
 import { getOrders } from '../../../services/api/ordersApi';
 import PaymentPopup from '../PaymentPopup';
@@ -130,15 +131,15 @@ function Advances() {
                     </span>
                     <span className="adv-meta-item adv-meta-item--total">
                       <FiDollarSign size={14} aria-hidden="true" />
-                      <span className="adv-meta-item__content"><small>Total</small><strong>AED {formatAmount(total)}</strong></span>
+                      <span className="adv-meta-item__content"><small>Total</small><strong><DirhamSymbol amount={formatAmount(total)} /></strong></span>
                     </span>
                     <span className="adv-meta-item adv-meta-item--paid">
                       <FiCreditCard size={14} aria-hidden="true" />
-                      <span className="adv-meta-item__content"><small>Paid</small><strong>AED {formatAmount(paid)}</strong></span>
+                      <span className="adv-meta-item__content"><small>Paid</small><strong><DirhamSymbol amount={formatAmount(paid)} /></strong></span>
                     </span>
                     <span className={`adv-meta-item adv-meta-item--balance ${balance > 0 ? 'is-due' : 'is-settled'}`}>
                       <FiDollarSign size={14} aria-hidden="true" />
-                      <span className="adv-meta-item__content"><small>Balance</small><strong>AED {formatAmount(balance)}</strong></span>
+                      <span className="adv-meta-item__content"><small>Balance</small><strong><DirhamSymbol amount={formatAmount(balance)} /></strong></span>
                     </span>
                   </div>
                 </div>

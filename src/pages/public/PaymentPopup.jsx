@@ -5,7 +5,9 @@ import { getOrderById, addOrderPayment, getOrderPayments } from '../../services/
 import { getpaymentByCustomer } from '../../services/api/paymentApi';
 import { getMasterDataByTypes } from '../../services/api/masterDataApi';
 import PaymentReceiptPrintLayout from './Print/PaymentReceiptPrintLayout';
+import DirhamSymbol from '../../components/Symbols/DirhamSymbol';
 import './PaymentPopup.css';
+import { enums } from '../../utils/enums';
 const formatDate = (value) => {
     if (!value) return '-';
     const date = new Date(value);
@@ -37,6 +39,8 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
     const [customerOrders, setCustomerOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [submitMessage, setSubmitMessage] = useState(null);
+    const [printError, setPrintError] = useState('');
     const [activeTab, setActiveTab] = useState('current'); // 'current' | 'customer' | 'add'
     const [customerPayments, setCustomerPayments] = useState([]);
     const [customerPaymentsLoading, setCustomerPaymentsLoading] = useState(false);
@@ -49,6 +53,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
         documentTitle: `Payment-Receipt-${currentOrder?.orderNo || currentOrder?.id || 'Order'}`,
         pageStyle: '@page { size: A4; margin: 10mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
         onAfterPrint: () => setReceiptPayment(null),
+        onPrintError: (_location, error) => setPrintError(error?.message || 'Could not open the print dialog.'),
     });
 
     useEffect(() => {
@@ -76,9 +81,9 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
     useEffect(() => {
         const loadPaymentModes = async () => {
             try {
-                const res = await getMasterDataByTypes(['payment_mode']);
-                const paymentModes = res?.data?.data ?? res?.data ?? [];
-                setPaymentModeList(paymentModes);
+                const res = await getMasterDataByTypes([enums.masterDataCode.paymentMode]);
+                const paymentModes = res?.data?.data ?? res?.data ?? res ?? [];
+                setPaymentModeList(Array.isArray(paymentModes) ? paymentModes : []);
             } catch (err) {
                 console.warn('Could not load payment modes', err);
                 setPaymentModeList([]);
@@ -90,8 +95,8 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
 
     const paymentHistory = useMemo(() => {
         if (!currentOrder) return [];
-        if (Array.isArray(currentOrder.ledgers) && currentOrder.ledgers.length > 0) return currentOrder.ledgers.filter(isCustomerPayment);
-        return [];
+        const entries = currentOrder.ledgers ?? currentOrder.paymentHistory ?? [];
+        return Array.isArray(entries) ? entries.filter(isCustomerPayment) : [];
     }, [currentOrder]);
 
     const fetchCustomerPayments = async () => {
@@ -99,7 +104,8 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
         setCustomerPaymentsLoading(true);
         try {
             const res = await getpaymentByCustomer(currentOrder.customerId);
-            setCustomerPayments((res || []).filter(isCustomerPayment));
+            const payments = res?.data?.data ?? res?.data ?? res ?? [];
+            setCustomerPayments(Array.isArray(payments) ? payments.filter(isCustomerPayment) : []);
         } catch (err) {
             console.warn('Could not load customer payments', err);
             setCustomerPayments([]);
@@ -108,7 +114,10 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
         }
     };
 
-    const printPayment = payment => setReceiptPayment(payment);
+    const printPayment = payment => {
+        setPrintError('');
+        setReceiptPayment(payment);
+    };
 
     const rawBalance = useMemo(() => {
         if (!currentOrder) return 0;
@@ -130,9 +139,13 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
     const paymentBlocked = isOrderCancelled(currentOrder) || totalBalance <= 0;
 
     const handleSubmit = async () => {
-        if (!currentOrder || !form.amount || Number(form.amount) <= 0) return;
+        if (!currentOrder || !form.amount || !Number.isFinite(Number(form.amount)) || Number(form.amount) <= 0) {
+            setSubmitMessage({ type: 'error', text: 'Enter a payment amount greater than zero.' });
+            return;
+        }
 
         setSaving(true);
+        setSubmitMessage(null);
 
         try {
             await addOrderPayment(currentOrder.id, {
@@ -150,7 +163,10 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                 try {
                     const paymentsRes = await getOrderPayments(currentOrder.id);
                     const payments = paymentsRes?.data?.data ?? paymentsRes?.data ?? null;
-                    if (payments) finalSavedOrder.paymentHistory = payments;
+                    if (Array.isArray(payments)) {
+                        finalSavedOrder.paymentHistory = payments;
+                        finalSavedOrder.ledgers = payments;
+                    }
                 } catch (_) {
                     // ignore
                 }
@@ -159,9 +175,11 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                 console.warn('Could not refresh order after payment add', err);
             }
             setForm({ amount: '', method: 'Cash', note: '' });
+            setSubmitMessage({ type: 'success', text: 'Payment recorded successfully.' });
             onSaved?.(finalSavedOrder);
         } catch (error) {
             console.error('Payment update failed', error);
+            setSubmitMessage({ type: 'error', text: error?.message || 'Payment could not be recorded. Please try again.' });
         } finally {
             setSaving(false);
         }
@@ -178,6 +196,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
     return (
         <>
         <div className="so-modal__content payment-popup">
+            {printError && <div className="pp-submit-message pp-submit-message--error" role="alert">{printError}</div>}
             <div className="so-modal__tabs" role="tablist">
                 <button role="tab" aria-selected={activeTab === 'current'} type="button" className={`so-modal__tab ${activeTab === 'current' ? 'active' : ''}`} onClick={() => setActiveTab('current')}><FiFileText /> Current Order</button>
                 <button role="tab" aria-selected={activeTab === 'customer'} type="button" className={`so-modal__tab ${activeTab === 'customer' ? 'active' : ''}`} onClick={() => setActiveTab('customer')}><FiClock /> Payment History</button>
@@ -203,12 +222,12 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                                 <div className="so-modal__group pp-summary-item pp-summary-item--total">
                                     <FiDollarSign className="pp-summary-item__icon" />
                                     <span>Total</span>
-                                    <strong>₹{formatMoney(currentOrder.totalAmount ?? currentOrder.totalInvoiced ?? 0)}</strong>
+                                    <strong><DirhamSymbol amount={formatMoney(currentOrder.totalAmount ?? currentOrder.totalInvoiced ?? 0)} /></strong>
                                 </div>
                                 <div className={`so-modal__group pp-summary-item ${totalBalance > 0 ? 'pp-summary-item--due' : 'pp-summary-item--settled'}`}>
                                     <FiCreditCard className="pp-summary-item__icon" />
                                     <span>{customerCredit > 0 ? 'Customer Credit' : 'Balance Due'}</span>
-                                    <strong>₹{formatMoney(customerCredit || totalBalance)}</strong>
+                                    <strong><DirhamSymbol amount={formatMoney(customerCredit || totalBalance)} /></strong>
                                 </div>
                             </div>
                         </div>
@@ -221,8 +240,8 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                                         <div key={payment.id || `${payment.date || index}-${payment.amount}`} className="so-modal__item">
                                             <div className="so-modal__item-header pp-payment-entry">
                                                 <span className="pp-payment-entry__icon"><FiCreditCard /></span>
-                                                <strong>{payment.method || 'Cash'}</strong>
-                                                <span className="pp-payment-entry__amount">₹{formatMoney(payment.amount)}</span>
+                                                <strong>{payment.paymentMode || payment.method || 'Cash'}</strong>
+                                                <span className="pp-payment-entry__amount"><DirhamSymbol amount={formatMoney(payment.amount)} /></span>
                                             </div>
                                             <p className="pp-payment-entry__date"><FiCalendar /> {formatDate(payment.transactionDate)} • {payment.entryType || 'Payment entry'}</p>
                                             <div className="so-modal__actions">
@@ -250,8 +269,8 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                                         <div key={payment.id || idx} className="so-modal__item">
                                             <div className="so-modal__item-header pp-payment-entry">
                                                 <span className="pp-payment-entry__icon"><FiCreditCard /></span>
-                                                <strong>{payment.method || payment.entryType || payment.type || 'Payment'} • {formatDate(payment.paymentMode)}</strong>
-                                                <span className="pp-payment-entry__amount">₹{formatMoney(payment.amount)}</span>
+                                                <strong>{payment.paymentMode || payment.method || payment.entryType || payment.type || 'Payment'}</strong>
+                                                <span className="pp-payment-entry__amount"><DirhamSymbol amount={formatMoney(payment.amount)} /></span>
                                             </div>
                                             <p>
                                                 <strong>Order:</strong> {payment.orderNo  || '-'} • {formatDate(payment.transactionDate || payment.date)}
@@ -289,7 +308,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                                     <select value={form.method} onChange={(event) => setForm((prev) => ({ ...prev, method: event.target.value }))}>
                                         {paymentModeList.length > 0 ? (
                                             paymentModeList.map((mode) => (
-                                                <option key={mode.id || mode.value} value={mode.code}>{mode.displayValue || mode.value}</option>
+                                                <option key={mode.id || mode.value || mode.code} value={mode.displayValue || mode.value || mode.code}>{mode.displayValue || mode.value || mode.code}</option>
                                             ))
                                         ) : (
                                             <>
@@ -313,6 +332,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                             </label>
                         </div>
                         <div className="so-modal__actions">
+                            {submitMessage && <div className={`pp-submit-message pp-submit-message--${submitMessage.type}`} role={submitMessage.type === 'error' ? 'alert' : 'status'}>{submitMessage.text}</div>}
                             <button type="button" className="so-modal__primary pp-submit-btn" onClick={handleSubmit} disabled={saving || paymentBlocked}><FiPlusCircle /> {saving ? 'Saving...' : 'Add Payment'}</button>
                         </div>
                     </div>

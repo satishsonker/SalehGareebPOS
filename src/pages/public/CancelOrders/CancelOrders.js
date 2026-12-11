@@ -6,6 +6,7 @@ import {
 } from 'react-icons/fi';
 import { useNotification } from '../../../components/Notification';
 import Modal from '../../../components/Modal/Modal';
+import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
 import { cancelOrderItem, getOrderById, getOrders } from '../../../services/api/ordersApi';
 import './CancelOrders.css';
 
@@ -232,7 +233,7 @@ function CancelOrders() {
                 <div className="cancel-order-row__main">
                   <div className="cancel-order-row__title"><strong>#{order.orderNo || order.id}</strong><span className={`cancel-status ${cancellationState ? `cancel-status--${cancellationState}` : active ? 'cancel-status--active' : 'cancel-status--inactive'}`}>{order.statusStr || order.status || 'Unknown'}</span></div>
                   <div className="cancel-order-row__customer"><FiUser /> {order.customerName || 'Customer'}{order.customerNumber ? <span>· {order.customerNumber}</span> : null}</div>
-                  <div className="cancel-order-row__meta"><span><FiClock /> {formatDate(order.orderDate)}</span><span>{order.totalItems ?? order.qty ?? 0} suborders</span><span>AED {money(order.totalAmount ?? order.totalInvoiced)}</span></div>
+                  <div className="cancel-order-row__meta"><span><FiClock /> {formatDate(order.orderDate)}</span><span>{order.totalItems ?? order.qty ?? 0} suborders</span><span><DirhamSymbol amount={money(order.totalAmount ?? order.totalInvoiced)} /></span></div>
                 </div>
                 <button type="button" className="cancel-review-btn" onClick={() => openOrder(order)} disabled={detailLoading}>{detailLoading ? <FiLoader /> : <FiChevronRight />} Review</button>
               </article>;
@@ -288,12 +289,12 @@ function CancelOrders() {
               return <article key={item.id || index} className={`cancel-suborder-wrap ${cancelled ? 'cancel-suborder-wrap--cancelled' : ''}`}>
                 <div className={`cancel-suborder ${active ? 'cancel-suborder--selectable' : 'cancel-suborder--locked'} ${checked && active ? 'is-selected' : ''}`}>
                   {active && orderIsActive ? <input aria-label={`Select ${item.orderNo || `suborder ${index + 1}`} for cancellation`} type="checkbox" checked={Boolean(checked)} disabled={mode === 'order' || saving} onChange={() => toggleSuborder(item.id)} /> : <span className="cancel-suborder__check">{cancelled ? <FiXSquare /> : <FiCheckSquare />}</span>}
-                  <span className="cancel-suborder__body"><strong>{item.orderNo || `Suborder ${index + 1}`}</strong><small>{item.description || 'No description'} · AED {money(item.totalAmount ?? item.subtotalAmount)}</small></span>
+                  <span className="cancel-suborder__body"><strong>{item.orderNo || `Suborder ${index + 1}`}</strong><small>{item.description || 'No description'} · <DirhamSymbol amount={money(item.totalAmount ?? item.subtotalAmount)} /></small></span>
                   <span className={`cancel-status ${cancelled ? 'cancel-status--cancelled' : active ? 'cancel-status--active' : 'cancel-status--inactive'}`}>{item.status || item.statusStr || 'Unknown'}</span>
                   <button type="button" className="cancel-suborder__details" aria-expanded={expanded} onClick={() => setExpandedSuborderId(expanded ? null : item.id)}><span>{expanded ? <FiEyeOff /> : <FiEye />}</span>{expanded ? 'Hide details' : 'View details'}</button>
                 </div>
                 {expanded && <div className="cancel-suborder-details">
-                  <dl><div><dt>Suborder</dt><dd>{item.orderNo || '—'}</dd></div><div><dt>Status</dt><dd>{item.status || item.statusStr || 'Unknown'}</dd></div><div><dt>Delivery</dt><dd>{formatDate(item.deliveryDate)}</dd></div><div><dt>Subtotal</dt><dd>AED {money(item.subtotalAmount)}</dd></div><div><dt>VAT</dt><dd>AED {money(item.vatAmount)}</dd></div><div><dt>Total</dt><dd>AED {money(item.totalAmount)}</dd></div><div><dt>Crystal packets</dt><dd>{item.crystalPackets ?? 0}</dd></div><div><dt>Note</dt><dd>{item.note || '—'}</dd></div></dl>
+                  <dl><div><dt>Suborder</dt><dd>{item.orderNo || '—'}</dd></div><div><dt>Status</dt><dd>{item.status || item.statusStr || 'Unknown'}</dd></div><div><dt>Delivery</dt><dd>{formatDate(item.deliveryDate)}</dd></div><div><dt>Subtotal</dt><dd><DirhamSymbol amount={money(item.subtotalAmount)} /></dd></div><div><dt>VAT</dt><dd><DirhamSymbol amount={money(item.vatAmount)} /></dd></div><div><dt>Total</dt><dd><DirhamSymbol amount={money(item.totalAmount)} /></dd></div><div><dt>Crystal packets</dt><dd>{item.crystalPackets ?? 0}</dd></div><div><dt>Note</dt><dd>{item.note || '—'}</dd></div></dl>
                   {workTypes.length > 0 && <div className="cancel-suborder-details__section"><strong>Work types</strong><ul>{workTypes.map((work, workIndex) => <li key={work.id || workIndex}>{work.workTypeName || work.name || work.workType || 'Work type'}{work.status ? ` · ${work.status}` : ''}</li>)}</ul></div>}
                   {cancelled && <dl className="cancel-suborder-details__cancellation">{item.cancelledDate && <div><dt>Cancelled on</dt><dd>{formatDate(item.cancelledDate)}</dd></div>}{item.cancelledReason && <div><dt>Cancellation reason</dt><dd>{item.cancelledReason}</dd></div>}</dl>}
                   {item.measurement && <div className="cancel-suborder-details__section"><strong>Measurement</strong><dl>{Object.entries(item.measurement).filter(([, value]) => value !== null && value !== '' && typeof value !== 'object').map(([key, value]) => <div key={key}><dt>{key.replace(/([A-Z])/g, ' $1')}</dt><dd>{String(value)}</dd></div>)}</dl></div>}

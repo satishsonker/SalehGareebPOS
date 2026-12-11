@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FiClipboard, FiLoader, FiPrinter, FiRefreshCw, FiSave } from 'react-icons/fi';
 import { getOrders, getOrderById, updateItemMeasurement, updateSubOrderWorkTypes } from '../../services/api/ordersApi';
 import { getUsers } from '../../services/api/usersApi';
+import DirhamSymbol from '../../components/Symbols/DirhamSymbol';
 import { apiBasePath } from '../../services/api/commonApi';
 import './Worksheet.css';
 import { commonLogic } from '../../utils/commonLogic';
@@ -117,7 +118,7 @@ export default function Worksheet() {
       <label>Suborder<select value={selectedDetailId} onChange={event => setSelectedDetailId(event.target.value)} disabled={!order}>
         <option value="">Select a suborder</option>{activeSubOrders.map(item => <option key={item.id} value={item.id}>{item.orderNo}</option>)}
       </select></label>
-      {selectedDetail && <div className="worksheet-metrics"><span>Subtotal<strong>AED {money(selectedDetail.subtotalAmount)}</strong></span><span>Work charges<strong>AED {money(labourTotal)}</strong></span><span>Estimated margin<strong>AED {money(Number(selectedDetail.subtotalAmount || 0) - labourTotal)}</strong></span></div>}
+      {selectedDetail && <div className="worksheet-metrics"><span>Subtotal<strong><DirhamSymbol amount={money(selectedDetail.subtotalAmount)} /></strong></span><span>Work charges<strong><DirhamSymbol amount={money(labourTotal)} /></strong></span><span>Estimated margin<strong><DirhamSymbol amount={money(Number(selectedDetail.subtotalAmount || 0) - labourTotal)} /></strong></span></div>}
     </section>
 
     {error && <div className="worksheet-message worksheet-message--error" role="alert">{error}</div>}

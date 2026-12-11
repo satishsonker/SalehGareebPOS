@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
 
 export default function OrderSummary({ order, paymentModalOpen, setPaymentModalOpen, setReviewOrderModalOpen, setOrder, setValidationSummaryModalOpen, validationErrors }) {
 
@@ -38,29 +39,29 @@ export default function OrderSummary({ order, paymentModalOpen, setPaymentModalO
                 <div className="order-summary-details">
                     <div className="order-summary-row">
                         <strong> <span>Sub Total</span></strong>                       
-                        <strong> {order?.subTotal?.toLocaleString()} AED</strong>
+                        <strong><DirhamSymbol amount={order?.subTotal?.toLocaleString()} /></strong>
                     </div>
                     <div className="order-summary-row">
                        <strong> <span>VAT (5%)</span></strong>
-                        <strong> {order?.vatAmount?.toLocaleString()} AED </strong>
+                        <strong><DirhamSymbol amount={order?.vatAmount?.toLocaleString()} /></strong>
                     </div>
                     <div className="order-summary-divider" />
                     <div className="order-summary-row order-summary-total">
                         <span>Total</span>
                         <strong>
-                            {order?.totalAmount?.toLocaleString()} AED
+                            <DirhamSymbol amount={order?.totalAmount?.toLocaleString()} />
                         </strong>
                     </div>
                     <div className="order-summary-row order-summary-advance">
                         <strong><span>Advance (Rounded to 100)</span></strong>
-                        <strong> {order?.advanceAmount?.toLocaleString()} AED </strong>
+                        <strong><DirhamSymbol amount={order?.advanceAmount?.toLocaleString()} /></strong>
                     </div>
                     <div className="order-summary-balance">
                         <div>
                             <span>Balance Due</span>
                         </div>
                         <strong>
-                            {order?.balanceAmount?.toLocaleString()} AED
+                            <DirhamSymbol amount={order?.balanceAmount?.toLocaleString()} />
                         </strong>
                     </div>
                 </div>

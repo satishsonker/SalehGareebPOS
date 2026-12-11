@@ -10,6 +10,7 @@ import { getCustomers } from '../../../services/api/customersApi';
 import { createOrder, suggestDeliveryDate } from '../../../services/api/ordersApi';
 import { multipleGet } from '../../../utils/api';
 import NumericKeypad from '../../../components/NumericKeypad/NumericKeypad';
+import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
 import DatePickerModal from '../../../components/DatePicker/DatePickerModal';
 import { commonLogic } from '../../../utils/commonLogic';
 import AddCustomerModel from './AddCustomerModel';
@@ -321,7 +322,7 @@ export default function NewOrderPage() {
             {/* <div className="field">
               <label>Price</label>
               <button type="button" className="rate-btn" id="openRateModal" onClick={() => setOpenPriceModel(true)} style={{ width: '100%' }}>
-                <span>{order?.price ? `${order.price} AED · ${order.priceGragde || 'Selected rate'}` : 'Select price'}</span>
+                <span>{order?.price ? <><DirhamSymbol amount={order.price} /> · {order.priceGragde || 'Selected rate'}</> : 'Select price'}</span>
                 <span className="arrow">›</span>
               </button>
             </div> */}

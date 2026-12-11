@@ -7,6 +7,7 @@ import {
 } from 'react-icons/fi';
 import { getOrderAlerts } from '../../../services/api/ordersApi';
 import { getUsers } from '../../../services/api/usersApi';
+import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
 import './OrderAlerts.css';
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -261,7 +262,7 @@ function OrderAlerts() {
                         <div className="oa-expanded-content">
                           <div><small>Order status</small><strong>{row.status || '—'}</strong></div>
                           <div><small>Quantity</small><strong>{row.orderQty ?? 0}</strong></div>
-                          <div><small>Subtotal</small><strong>AED {Number(row.subTotalAmount || 0).toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                          <div><small>Subtotal</small><strong><DirhamSymbol amount={Number(row.subTotalAmount || 0).toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} /></strong></div>
                           <div className={row.hasAdvancePayment ? 'is-complete' : 'is-pending'}>{row.hasAdvancePayment ? <FiCheckCircle /> : <FiXCircle />}<span>{row.hasAdvancePayment ? 'Advance received' : 'No advance payment'}</span></div>
                           <div className={row.hasMeasurement ? 'is-complete' : 'is-pending'}>{row.hasMeasurement ? <FiCheckCircle /> : <FiXCircle />}<span>{row.hasMeasurement ? 'Measurement recorded' : 'Measurement missing'}</span></div>
                         </div>

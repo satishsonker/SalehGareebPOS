@@ -10,6 +10,7 @@ import {
     FiAlertCircle
 } from "react-icons/fi";
 import NumericKeypad from "../../../components/NumericKeypad/NumericKeypad";
+import DirhamSymbol from "../../../components/Symbols/DirhamSymbol";
 import Modal from "../../../components/Modal/Modal";
 import { getCachedOrderPrices } from "../../../services/api/orderPriceApi";
 import { commonLogic } from "../../../utils/commonLogic";
@@ -424,7 +425,7 @@ export default function OrderPriceSelector({
                                         <div className="ops-summary-inline-item">
                                             <span>PRICE : </span>
                                             <strong>
-                                                AED{" "}
+                                                <DirhamSymbol symbolOnly />{" "}
                                                 {Number(
                                                     selectedPrice.price || 0
                                                 ).toLocaleString()}
@@ -550,7 +551,7 @@ export default function OrderPriceSelector({
                                                 openPriceKeypad("price")
                                             }
                                         >
-                                            <span>AED</span>
+                                            <span><DirhamSymbol symbolOnly /></span>
                                             <strong>
                                                 {Number(
                                                     selectedPrice.price
@@ -602,9 +603,7 @@ export default function OrderPriceSelector({
                                         }`}
                                     >
                                         {isPriceSelected
-                                            ? `AED ${Number(
-                                                  selectedPrice.price
-                                              ).toLocaleString()}`
+                                            ? <DirhamSymbol amount={Number(selectedPrice.price).toLocaleString()} />
                                             : "Select a price"}
                                     </div>
                                 </div>
@@ -750,7 +749,7 @@ export default function OrderPriceSelector({
                 }
                 onConfirm={handlePriceKeypadConfirm}
                 onClose={closeKeypad}
-                label="Custom Price (AED)"
+                label={<>Custom Price (<DirhamSymbol symbolOnly />)</>}
             />
 
             <NumericKeypad

@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { getAccessibleTiles } from '../../services/api/tileApiService';
 import { getDashboardOrders } from '../../services/api/ordersApi';
+import DirhamSymbol from '../../components/Symbols/DirhamSymbol';
 import * as FiIcons from 'react-icons/fi';
 import './Home.css';
 
@@ -153,9 +154,9 @@ function Home() {
     {error && <div className="dash-error"><FiAlertCircle /><span>{error}</span><button type="button" onClick={() => setRefreshKey(key => key + 1)}>Try again</button></div>}
 
     <section className="dash-metrics" aria-label="Shop overview">
-      <MetricCard icon={FiShoppingBag} label="Orders today" value={stats.todaysOrders.length} detail={`AED ${money(stats.todayValue)} order value`} tone="blue" loading={ordersLoading} />
+      <MetricCard icon={FiShoppingBag} label="Orders today" value={stats.todaysOrders.length} detail={<><DirhamSymbol amount={money(stats.todayValue)} /> order value</>} tone="blue" loading={ordersLoading} />
       <MetricCard icon={FiActivity} label="Open orders" value={stats.openOrders.length} detail="Orders still being handled" tone="violet" loading={ordersLoading} />
-      <MetricCard icon={FiDollarSign} label="Receivables" value={`AED ${money(stats.receivables)}`} detail="Outstanding balance in recent orders" tone="green" loading={ordersLoading} />
+      <MetricCard icon={FiDollarSign} label="Receivables" value={<DirhamSymbol amount={money(stats.receivables)} />} detail="Outstanding balance in recent orders" tone="green" loading={ordersLoading} />
       <MetricCard icon={FiCalendar} label="Due this week" value={stats.dueSoon.length} detail="Orders with delivery dates in 7 days" tone="amber" loading={ordersLoading} />
     </section>
 
@@ -176,7 +177,7 @@ function Home() {
       <section className="dash-panel dash-trend-panel">
         <div className="dash-section-heading"><div><h2>Order activity</h2><p>Orders created over the last 7 days</p></div><span className="dash-panel__badge"><FiTrendingUp /> 7 days</span></div>
         {ordersLoading ? <div className="dash-chart-loading"><span className="dash-skeleton" /><span className="dash-skeleton" /><span className="dash-skeleton" /></div> : <div className="dash-chart" role="img" aria-label="Order count by day for the last seven days">
-          {stats.trend.map(day => <div className="dash-chart__day" key={day.key} title={`${day.count} orders · AED ${money(day.amount)}`}><strong>{day.count}</strong><div className="dash-chart__track"><i style={{ height: `${Math.max(day.count ? 12 : 4, (day.count / stats.trendMax) * 100)}%` }} /></div><span>{day.label}</span></div>)}
+          {stats.trend.map(day => <div className="dash-chart__day" key={day.key} title={`${day.count} orders · ${money(day.amount)}`}><strong>{day.count}</strong><div className="dash-chart__track"><i style={{ height: `${Math.max(day.count ? 12 : 4, (day.count / stats.trendMax) * 100)}%` }} /></div><span>{day.label}</span></div>)}
         </div>}
         <div className="dash-pipeline-heading"><strong>Order pipeline</strong><span>{ordersLoading ? 'Loading order totals…' : `${totalRecords.toLocaleString()} total orders`}</span></div>
         <div className="dash-pipeline">{stats.pipeline.map(stage => <div className="dash-pipeline__item" key={stage.label}><span><i className={`dash-pipeline__dot dash-pipeline__dot--${stage.tone}`} />{stage.label}</span><strong>{ordersLoading ? '—' : stage.count}</strong></div>)}</div>
@@ -191,7 +192,7 @@ function Home() {
             return <button type="button" className="dash-recent-row" key={order.id} onClick={() => navigate('/orders/search')}>
               <span className={`dash-recent-row__icon ${canceled ? 'is-cancelled' : ''}`}><FiPackage /></span>
               <span className="dash-recent-row__main"><strong>#{order.orderNo || order.id}</strong><small>{order.customerName || 'Customer'} · {formatDate(order.orderDate)}</small></span>
-              <span className="dash-recent-row__amount"><strong>AED {money(order.totalInvoiced ?? order.totalAmount)}</strong><small className={canceled ? 'is-cancelled' : ''}>{titleCase(status)}</small></span>
+              <span className="dash-recent-row__amount"><strong><DirhamSymbol amount={money(order.totalInvoiced ?? order.totalAmount)} /></strong><small className={canceled ? 'is-cancelled' : ''}>{titleCase(status)}</small></span>
               <FiChevronRight className="dash-recent-row__chevron" />
             </button>;
           })}

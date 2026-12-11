@@ -6,6 +6,7 @@ import {
   FiRefreshCw, FiPhoneCall, FiClipboard,
 } from 'react-icons/fi';
 import Modal from '../../../components/Modal/Modal';
+import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
 import TextBox from '../../../components/TextBox/TextBox';
 import CountrySelect from '../../../components/CountrySelect/CountrySelect';
 import { useNotification } from '../../../components/Notification';
@@ -435,9 +436,9 @@ function Customers() {
               {customerOrders.map((customerOrder, index) => <article className="pub-cust-order-card" key={customerOrder.id || index}>
                 <div><strong>#{customerOrder.orderNo || customerOrder.id}</strong><span>{customerOrder.statusStr || customerOrder.status || '—'}</span></div>
                 <div><span>Order date</span><strong>{commonLogic.formatDate(customerOrder.orderDate)}</strong></div>
-                <div><span>Total</span><strong>AED {Number(customerOrder.totalInvoiced ?? customerOrder.totalAmount ?? 0).toFixed(2)}</strong></div>
-                <div><span>Paid</span><strong>AED {Number(customerOrder.totalPaid ?? customerOrder.advanceAmount ?? 0).toFixed(2)}</strong></div>
-                <div><span>Balance</span><strong>AED {Number(customerOrder.balanceDue ?? customerOrder.balanceAmount ?? 0).toFixed(2)}</strong></div>
+                <div><span>Total</span><strong><DirhamSymbol amount={Number(customerOrder.totalInvoiced ?? customerOrder.totalAmount ?? 0).toFixed(2)} /></strong></div>
+                <div><span>Paid</span><strong><DirhamSymbol amount={Number(customerOrder.totalPaid ?? customerOrder.advanceAmount ?? 0).toFixed(2)} /></strong></div>
+                <div><span>Balance</span><strong><DirhamSymbol amount={Number(customerOrder.balanceDue ?? customerOrder.balanceAmount ?? 0).toFixed(2)} /></strong></div>
               </article>)}
             </div>
           )}

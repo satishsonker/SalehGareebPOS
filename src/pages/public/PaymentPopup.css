@@ -80,6 +80,9 @@
 .payment-popup .so-modal__chip svg { color: var(--brand-primary); }
 .payment-popup .so-modal__chip.active { border-color: var(--brand-primary); background: var(--info-soft); color: var(--brand-primary); }
 .payment-popup .so-modal__actions { justify-content: flex-end; gap: 9px; }
+.payment-popup .pp-submit-message { flex: 1; align-self: center; font-size: .82rem; font-weight: 600; }
+.payment-popup .pp-submit-message--success { color: var(--success, #15803d); }
+.payment-popup .pp-submit-message--error { color: var(--danger, #b91c1c); }
 .payment-popup .so-modal__primary,
 .payment-popup .so-modal__secondary { min-height: 40px; gap: 8px; border-radius: 9px; }
 .payment-popup .so-modal__primary { background: var(--brand-primary); }

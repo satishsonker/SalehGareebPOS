@@ -1,8 +1,8 @@
 ﻿import React from 'react';
 
-const DirhamSymbol = ({ amount, show = true, size = '9' }) => {
+const DirhamSymbol = ({ amount, show = true, size = '9', symbolOnly = false }) => {
     const isValidAmount = amount !== undefined && amount !== null && amount !== '';
-    const shouldShow = show && isValidAmount;
+    const shouldShow = show && (isValidAmount || symbolOnly);
 
     return (
         <span>
