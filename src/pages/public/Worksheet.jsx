@@ -10,6 +10,7 @@ import { commonLogic } from '../../utils/commonLogic';
 const unwrap = response => response?.data?.data ?? response?.data ?? response;
 const employeeName = user => [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || `User ${user.id}`;
 const money = value => Number(value || 0).toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const quantity = value => Number(value || 0).toLocaleString('en-AE', { maximumFractionDigits: 2 });
 const dateValue = value => value ? String(value).slice(0, 10) : '';
 const isInactiveSubOrder = item => item?.isDeleted || item?.isCancelled || [8, 9, 10, 11].includes(Number(item?.status)) || ['cancelled', 'canceled', 'deleted', 'partialcancelled', 'partialdeleted'].includes(String(item?.statusStr || item?.status || '').replace(/[ _-]/g, '').toLowerCase());
 
@@ -148,7 +149,7 @@ export default function Worksheet() {
         <div><small>Salesperson</small><strong>{order.employeeName || '—'}</strong></div>
         <div><small>Delivery date</small><strong>{selectedDetail.deliveryDate ? new Date(selectedDetail.deliveryDate).toLocaleDateString() : '—'}</strong></div>
         <div><small>Order status</small><strong>{selectedDetail.status || '—'}</strong></div>
-        <div><small>Crystal packets</small><strong>{selectedDetail.crystalPackets || 0} requested / {crystalUsed} used</strong></div>
+        <div className="worksheet-crystal-metric"><small>Crystal quantity</small><strong>{quantity(selectedDetail.crystalPackets)} packets</strong><span>{quantity(crystalUsed)} packets used</span></div>
         <div><small>Model</small><strong>{modelNo || '—'}</strong></div>
       </section>
 

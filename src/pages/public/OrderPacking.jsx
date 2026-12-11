@@ -32,9 +32,14 @@ export default function OrderPacking() {
         const firstPayload = unwrap(await getter(1, pageSize));
         const results = Array.isArray(firstPayload?.data) ? [...firstPayload.data] : Array.isArray(firstPayload) ? [...firstPayload] : [];
         const totalPages = Math.ceil(Number(firstPayload?.totalRecords || results.length) / pageSize);
-        for (let page = 2; page <= totalPages; page++) {
-          const payload = unwrap(await getter(page, pageSize));
-          results.push(...(Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []));
+        for (let startPage = 2; startPage <= totalPages; startPage += 4) {
+          const responses = await Promise.all(
+            Array.from({ length: Math.min(4, totalPages - startPage + 1) }, (_, index) => getter(startPage + index, pageSize))
+          );
+          responses.forEach(response => {
+            const payload = unwrap(response);
+            results.push(...(Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []));
+          });
         }
         return results;
       };

@@ -2,9 +2,10 @@ import React, { useState, useRef } from 'react';
 import { FiUpload, FiTrash2, FiCamera, FiX, FiImage } from 'react-icons/fi';
 import Modal from '../Modal/Modal';
 import Button from '../Button/Button';
+import config from '../../config';
 import './ImageUploadModal.css';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'https://localhost:7194';
+const API_BASE = config.api.url;
 
 /**
  * ImageUploadModal

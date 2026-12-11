@@ -85,15 +85,10 @@ function CancelOrders() {
       const page = unwrapOrdersPage(response);
       setOrders(page.orders);
       setTotalRecords(page.totalRecords);
-      const cancellationStates = await Promise.all(page.orders.map(async order => {
+      const cancellationStates = page.orders.map(order => {
         if (isCancelled(order)) return [order.id, 'cancelled'];
-        try {
-          const detail = unwrapOrder(await getOrderById(order.id));
-          return [order.id, (detail?.orderDetails || []).some(isCancelled) ? 'partial' : ''];
-        } catch {
-          return [order.id, ''];
-        }
-      }));
+        return [order.id, (order.orderDetails || []).some(isCancelled) ? 'partial' : ''];
+      });
       setOrderCancellationStates(Object.fromEntries(cancellationStates));
     } catch (requestError) {
       setOrders([]);

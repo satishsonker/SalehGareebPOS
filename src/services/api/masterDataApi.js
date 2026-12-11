@@ -1,6 +1,6 @@
 import { getCachedApi } from '../../cache/apiCache';
 import { get, post, put, del } from '../../utils/api';
-const cacheExpiration = 60 * 60 * 1000; // 1 hour
+const cacheExpiration = 5 * 60 * 1000; // 5 minutes; writes invalidate affected keys immediately
 
 
 // Get all MasterDatas
@@ -31,11 +31,12 @@ export const getMasterDataByType = (type) => {
   return get(`/MasterData/by-type/${type}?pageNo=1&pageSize=100`);
 };
 export const getMasterDataByTypes = (types) => {
+  const normalizedTypes = [...new Set((types || []).map(type => String(type).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   return getCachedApi({
-    key: `master-data-by-type-list:${1}:${100}`,
+    key: `master-data-by-type-list:${normalizedTypes.join('|')}:${1}:${100}`,
     fetcher: () =>
-      get(`/MasterData/by-types/${types.join('%2C')}?pageNo=${1}&pageSize=${100}`),
-    expiration: cacheExpiration // 1 hour
+      get(`/MasterData/by-types/${encodeURIComponent(normalizedTypes.join(','))}?pageNo=${1}&pageSize=${100}`),
+    expiration: cacheExpiration
   });
 };
 
@@ -51,6 +52,6 @@ export const getEmirates = () => {
     key: `emirates-list:${1}:${100}`,
     fetcher: () =>
       get(`/MasterData/by-type/emirate?pageNo=1&pageSize=100`),
-    expiration: cacheExpiration // 1 hour
+    expiration: cacheExpiration
   });
 };

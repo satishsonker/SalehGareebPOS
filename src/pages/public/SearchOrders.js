@@ -212,10 +212,10 @@ function Pagination({ currentPage, totalPages, totalRecords, pageSize, onPageCha
     );
 }
 
-function getOrderStatusDate(history, status, orderDate) {
+function getOrderStatusDate(history, status, orderDate, orderDetails = []) {
     const normalizedStatus = normalizeStatus(status);
     const statusHistory = Array.isArray(history) ? history : [];
-    const match = statusHistory
+    const findMatch = entries => entries
         .filter(entry => {
             const changedStatus = normalizeStatus(entry?.newStatusStr || entry?.newStatus);
             return normalizedStatus === "cancelled"
@@ -223,6 +223,11 @@ function getOrderStatusDate(history, status, orderDate) {
                 : changedStatus === normalizedStatus;
         })
         .sort((a, b) => new Date(a.changedOnUtc) - new Date(b.changedOnUtc))[0];
+    let match = findMatch(statusHistory);
+    if (!match && normalizedStatus === 'processing') {
+        const childHistory = orderDetails.flatMap(item => Array.isArray(item.orderStatusHistory) ? item.orderStatusHistory : []);
+        match = findMatch(childHistory);
+    }
 
     if (match?.changedOnUtc) return formatDate(match.changedOnUtc);
     if (normalizedStatus === "active" && orderDate) return formatDate(orderDate);
@@ -269,7 +274,7 @@ function OrderStatusTimeline({ status, history, orderDate, orderDetails = [] }) 
 
                             <span className="so-timeline__label">{step.label}{totalSubOrders && stageCounts[step.key] !== undefined ? ` ${stageCounts[step.key]}/${totalSubOrders}` : ''}</span>
                             <span className="so-timeline__date">
-                                {getOrderStatusDate(history, step.key, orderDate)}
+                                {getOrderStatusDate(history, step.key, orderDate, orderDetails)}
                             </span>
                         </div>
 

@@ -1,6 +1,7 @@
 import { commonLogic } from './commonLogic';
+import config from '../config';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'https://localhost:7194';
+const API_BASE = config.api.url;
 
 export const tableHeaderFormat = {
     designModelData: [
@@ -63,7 +64,7 @@ export const tableHeaderFormat = {
             width: '100px',
             align: 'center',
             render: (value) => (
-                <img src={value ? `${process.env.REACT_APP_API_URL || 'https://localhost:7194'}/${value}` : '/default-profile.png'} alt="Profile" className="profile-picture" />
+                <img src={value ? `${API_BASE}/${value}` : '/default-profile.png'} alt="Profile" className="profile-picture" />
             ),
         },
         {
@@ -149,7 +150,7 @@ export const tableHeaderFormat = {
             width: '100px',
             align: 'center',
             render: (value) => (
-                <img src={value ? `${process.env.REACT_APP_API_URL || 'https://localhost:7194'}/${value}` : '/assets/images/default-shop-image.jpg'} alt="Profile" className="profile-picture" />
+                <img src={value ? `${API_BASE}/${value}` : '/assets/images/default-shop-image.jpg'} alt="Profile" className="profile-picture" />
             ),
         },
         {

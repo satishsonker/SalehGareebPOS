@@ -1,4 +1,5 @@
 import config from '../config';
+import { invalidateApiCache } from '../cache/apiCache';
 import { notifyApiRequestEnd, notifyApiRequestStart } from '../contexts/ApiLoaderContext';
 import { formatApiErrorMessage, parseApiValidationErrors } from './apiError';
 
@@ -114,6 +115,10 @@ const base64String = btoa(String.fromCharCode(...byteArray));
         error.validationErrors = validationErrors;
       }
       throw error;
+    }
+
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(String(mergedOptions.method || 'GET').toUpperCase())) {
+      invalidateApiCache(apiEndpoint);
     }
 
     return responseData;

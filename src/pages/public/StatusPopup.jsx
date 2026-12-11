@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FiImage, FiLoader, FiMessageCircle, FiSave, FiX } from 'react-icons/fi';
+import { FiLoader, FiMessageCircle, FiSave, FiX } from 'react-icons/fi';
 import { getOrderById, updateItemStatus } from '../../services/api/ordersApi';
 import { apiBasePath } from '../../services/api/commonApi';
+import { apiRequest } from '../../utils/api';
 import './StatusPopup.css';
 
 function unwrapData(response) {
@@ -48,9 +49,7 @@ function formatCompletedDate(value) {
 }
 
 function formatCompletedBy(workType) {
-  const employeeId = workType?.completedById ?? workType?.completedBy;
-  if (workType?.completedByName) return employeeId != null ? `${workType.completedByName} (#${employeeId})` : workType.completedByName;
-  return employeeId != null ? `#${employeeId}` : '—';
+  return workType?.completedByName || '—';
 }
 
 function isPacked(item) {
@@ -69,7 +68,8 @@ export default function StatusPopup({ order, onSaved }) {
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [zoomOpen, setZoomOpen] = useState(false);
+  const [referenceImages, setReferenceImages] = useState([]);
+  const [zoomImage, setZoomImage] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -92,6 +92,42 @@ export default function StatusPopup({ order, onSaved }) {
 
   const subOrders = useMemo(() => currentOrder?.orderDetails || [], [currentOrder]);
   const selectedSubOrder = subOrders[selectedIndex] || null;
+
+  useEffect(() => {
+    let active = true;
+    const loadImages = async () => {
+      const modelImages = [
+        selectedSubOrder?.measurement?.modelImageUrl && { path: selectedSubOrder.measurement.modelImageUrl, label: 'Model reference' },
+        selectedSubOrder?.imagePath && { path: selectedSubOrder.imagePath, label: 'Suborder image' }
+      ].filter(Boolean);
+      setReferenceImages(modelImages);
+      if (!selectedSubOrder?.id) return;
+
+      const results = await Promise.allSettled([
+        apiRequest(`/media/module/suborder-${selectedSubOrder.id}-unstitched`, { skipLoader: true }),
+        apiRequest(`/media/module/suborder-${selectedSubOrder.id}-stitched`, { skipLoader: true })
+      ]);
+      if (!active) return;
+
+      const uploadedImages = results.flatMap(result => {
+        if (result.status !== 'fulfilled') return [];
+        const data = unwrapData(result.value);
+        return (Array.isArray(data) ? data : []).map(image => ({
+          path: image.relativePath,
+          thumbnail: image.thumbRelativePath || image.relativePath,
+          label: String(image.module?.split('-').pop() || image.originalName || 'Suborder image')
+            .replace(/^./, letter => letter.toUpperCase()),
+          alt: image.altText || image.originalName || 'Suborder image'
+        }));
+      });
+      const uniqueImages = [...modelImages, ...uploadedImages].filter((image, index, all) =>
+        image.path && all.findIndex(candidate => candidate.path === image.path) === index);
+      setReferenceImages(uniqueImages);
+    };
+
+    loadImages();
+    return () => { active = false; };
+  }, [selectedSubOrder?.id, selectedSubOrder?.imagePath, selectedSubOrder?.measurement?.modelImageUrl]);
 
   useEffect(() => {
     setNote(selectedSubOrder?.note || '');
@@ -139,8 +175,6 @@ export default function StatusPopup({ order, onSaved }) {
 
   if (!currentOrder) return null;
 
-  const imagePath = selectedSubOrder?.measurement?.modelImageUrl || selectedSubOrder?.imagePath || '';
-  const imageSrc = imageUrl(imagePath);
   const workTypes = selectedSubOrder?.workTypes || [];
   const overallStatus = selectedSubOrder?.statusStr || selectedSubOrder?.status || currentOrder.statusStr || currentOrder.status || 'Active';
 
@@ -156,25 +190,30 @@ export default function StatusPopup({ order, onSaved }) {
 
           <div className="status-popup__table-wrap">
             <table className="status-popup__table">
-              <thead><tr><th>Work Type</th><th>Completed On</th><th>Completed By</th><th>Image</th><th>Status</th></tr></thead>
+              <thead><tr><th>Work Type</th><th>Completed On</th><th>Completed By</th><th>Status</th></tr></thead>
               <tbody>
                 {workTypes.length ? workTypes.map((workType, index) => (
                   <tr key={workType.id || workType.workTypeId || `${selectedSubOrder.id}-${index}`}>
                     <td>{workType.name || workType.code || `Work Type ${index + 1}`}</td>
                     <td>{formatCompletedDate(workType.completedAt || workType.completedDate)}</td>
                     <td>{formatCompletedBy(workType)}</td>
-                    {index === 0 && <td className="status-popup__image-cell" rowSpan={workTypes.length}>
-                      <button type="button" className={`status-popup__image ${imageSrc ? 'has-image' : ''}`} onClick={() => imageSrc && setZoomOpen(true)} disabled={!imageSrc} aria-label={imageSrc ? 'Zoom suborder image' : 'No suborder image'}>
-                        {imageSrc ? <img src={imageSrc} alt="Suborder reference" /> : <FiImage />}
-                      </button>
-                      <span>Click on image to zoom</span>
-                    </td>}
                     <td><span className={`status-popup__badge status-popup__badge--${displayStatus(workType.isSaved ? 'completed' : workType.status).toLowerCase().replace(' ', '-')}`}>{displayStatus(workType.isSaved ? 'completed' : workType.status)}</span></td>
                   </tr>
-                )) : <tr><td colSpan="5" className="status-popup__empty">No work types assigned to this suborder.</td></tr>}
+                )) : <tr><td colSpan="4" className="status-popup__empty">No work types assigned to this suborder.</td></tr>}
               </tbody>
             </table>
           </div>
+
+          <section className="status-popup__image-gallery" aria-label="Suborder images">
+            <h3>Suborder images</h3>
+            {referenceImages.length ? <div>{referenceImages.map((image, index) => {
+              const src = imageUrl(image.path);
+              return <button type="button" key={`${image.path}-${index}`} onClick={() => setZoomImage(src)} title={image.label}>
+                <img src={imageUrl(image.thumbnail || image.path)} alt={image.alt || image.label} />
+                <span>{image.label}</span>
+              </button>;
+            })}</div> : <p>No images uploaded for this suborder.</p>}
+          </section>
 
           <div className="status-popup__note">
             <label htmlFor="status-popup-note">Note</label>
@@ -195,7 +234,7 @@ export default function StatusPopup({ order, onSaved }) {
         </section>
       </> : <div className="status-popup__empty">No suborders found.</div>}
 
-      {zoomOpen && <button className="status-popup__zoom" type="button" onClick={() => setZoomOpen(false)} aria-label="Close image zoom"><img src={imageSrc} alt="Zoomed suborder reference" /><span><FiX /></span></button>}
+      {zoomImage && <button className="status-popup__zoom" type="button" onClick={() => setZoomImage('')} aria-label="Close image zoom"><img src={zoomImage} alt="Zoomed reference image" /><span><FiX /></span></button>}
     </div>
   );
 }

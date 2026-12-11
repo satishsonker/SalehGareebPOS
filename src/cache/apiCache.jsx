@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'app_api_cache:';
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 // In-memory cache
 const memoryCache = new Map();
@@ -161,6 +161,51 @@ export const clearCache = () => {
         // Ignore
     }
 };
+
+/**
+ * Invalidate browser API caches affected by a successful write request.
+ */
+export const invalidateApiCache = (endpoint) => {
+    const path = String(endpoint || '').split('?')[0].toLowerCase();
+
+    if (path.startsWith('/api/orders')) {
+        removeCacheByPrefix('dashboard-orders:');
+    }
+    if (path.startsWith('/api/masterdata')) {
+        removeCacheByPrefix('master-data-by-type-list:');
+        removeCacheByPrefix('emirates-list:');
+    }
+    if (path.startsWith('/api/worktypes')) {
+        removeCacheByPrefix('workType-all:');
+    }
+    if (path.startsWith('/api/orderprices')) {
+        removeCacheByPrefix('order-prices:');
+    }
+    if (path.startsWith('/api/tile') || path.startsWith('/api/admin/users/tile-permissions')) {
+        removeCacheByPrefix('tiles:');
+        removeCacheByPrefix('accessible-tiles:');
+    }
+    if (path.startsWith('/api/accesscontrol')) {
+        removeCacheByPrefix('shop-access-list-user-wise');
+        removeCacheByPrefix('shop-access-by-user-');
+    }
+    if (path.startsWith('/api/cache/trigger')) {
+        clearCache();
+    }
+};
+
+// Keep other open tabs from serving entries removed by this tab.
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', event => {
+        if (event.key === null) {
+            memoryCache.clear();
+            return;
+        }
+        if (event.key.startsWith(CACHE_PREFIX)) {
+            memoryCache.delete(event.key.slice(CACHE_PREFIX.length));
+        }
+    });
+}
 
 /**
  * Get data from cache.

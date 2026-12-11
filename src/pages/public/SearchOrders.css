@@ -733,6 +733,34 @@
 }
 
 @media (max-width: 1150px) {
+  .so-card__footer {
+    flex-wrap: wrap;
+  }
+
+  .so-timeline {
+    flex: 1 1 100%;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .so-timeline__step {
+    min-width: 56px;
+    font-size: 11px;
+  }
+
+  .so-timeline__date {
+    font-size: 9px;
+  }
+
+  .so-timeline__line {
+    min-width: 12px;
+  }
+
+  .so-card__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
   .so-card__details {
     grid-template-columns: repeat(3, 1fr);
     row-gap: 9px;

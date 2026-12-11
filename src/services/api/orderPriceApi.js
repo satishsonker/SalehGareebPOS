@@ -17,6 +17,6 @@ export const getCachedOrderPrices = (pageNo = 1, pageSize = 100) => {
 
         fetcher: () =>
             get(`/orderprices?pageNo=${pageNo}&pageSize=${pageSize}`),
-        expiration: 60 * 60 * 1000 // 1 hour
+        expiration: 5 * 60 * 1000 // 5 minutes; writes invalidate affected keys immediately
     });
 };

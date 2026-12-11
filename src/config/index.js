@@ -8,21 +8,23 @@
  * with REACT_APP_ to be exposed to the browser.
  */
 
-// Get API base URL - use environment variable or default to https://localhost:7194
+const defaultApiUrl = process.env.NODE_ENV === 'development'
+  ? 'http://localhost:5194'
+  : 'https://localhost:7194';
+
+// Use HTTP for local development so login does not depend on a trusted dev certificate.
 const getApiUrl = () => {
   if (process.env.REACT_APP_API_URL) {
     return process.env.REACT_APP_API_URL;
   }
-  //'http://93.127.137.173/SalehSites/SalehCentralApi'
-  // Default to https://localhost:7194 as base API path
-  return 'https://localhost:7194';
+  return defaultApiUrl;
 };
 
 const config = {
   // API Configuration
   api: {
     url: getApiUrl(),
-    basePath: 'https://localhost:7194',
+    basePath: getApiUrl(),
     timeout: parseInt(process.env.REACT_APP_API_TIMEOUT || '30000', 10),
   },
 

@@ -50,7 +50,7 @@ export const uploadProfilePicture = async (id, file) => {
   formData.append('file', file);
 
   const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-  const apiUrl = process.env.REACT_APP_API_URL || 'https://localhost:7194';
+  const apiUrl = apiBaseUrl;
 
   notifyApiRequestStart();
 

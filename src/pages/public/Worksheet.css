@@ -12,6 +12,9 @@
 .worksheet-metrics { display: flex; justify-content: flex-end; gap: clamp(15px, 3vw, 42px); }
 .worksheet-metrics span,.worksheet-order-info div,.worksheet-measurement-grid div { display: grid; gap: 4px; color: var(--text-muted, #748096); font-size: .72rem; }
 .worksheet-metrics strong,.worksheet-order-info strong,.worksheet-measurement-grid strong { color: var(--text-primary, #172033); font-size: .9rem; }
+.worksheet-crystal-metric { padding: 9px 11px; border: 1px solid #b9d8f5; border-radius: 9px; background: #f0f7ff; }
+.worksheet-crystal-metric strong { color: #175da8; font-size: 1rem; }
+.worksheet-crystal-metric span { color: var(--text-muted, #748096); font-size: .72rem; }
 .worksheet-message { padding: 11px 14px; border-radius: 8px; font-size: .85rem; }
 .worksheet-message--error { background: var(--danger-soft, #fff0f0); color: var(--danger, #b42318); }
 .worksheet-message--success { background: var(--success-soft, #eaf8ef); color: var(--success, #167a42); }

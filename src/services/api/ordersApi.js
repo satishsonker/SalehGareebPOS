@@ -14,7 +14,7 @@ export const getOrders = (pageNo = 1, pageSize = 20, searchTerm = "", searchBy =
 
 export const getDashboardOrders = (userId, shopId, forceRefresh = false) => getCachedApi({
   key: `dashboard-orders:${userId || 'current'}:${shopId || 'current'}:1:100`,
-  expiration: 30 * 1000,
+  expiration: 15 * 1000,
   forceRefresh,
   fetcher: () => getOrders(1, 100, '', 'all', { skipLoader: true }),
 });
