@@ -23,6 +23,7 @@ export default function Worksheet() {
   const [modelNo, setModelNo] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingWorkTypeId, setSavingWorkTypeId] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -85,18 +86,33 @@ export default function Worksheet() {
     setSaving(true); setError(''); setNotice('');
     try {
       await updateItemMeasurement(selectedDetail.id, { ...(selectedDetail.measurement || {}), modelNo });
-      await updateSubOrderWorkTypes(selectedDetail.id, workTypes.map(item => ({
-        ...item,
-        completedAt: item.completedAt || null,
-        price: Number(item.price || 0),
-        extra: Number(item.extra || 0),
-        crystalUsedPackets: Number(item.crystalUsedPackets || 0)
-      })));
       await loadOrder(selectedOrderId);
-      setNotice('Worksheet saved.');
+      setNotice('Measurements saved.');
     } catch (requestError) {
-      setError(requestError?.message || 'Unable to save the worksheet.');
+      setError(requestError?.message || 'Unable to save measurements.');
     } finally { setSaving(false); }
+  };
+
+  const saveWorkType = async index => {
+    if (!selectedDetail || isInactiveSubOrder(selectedDetail)) return;
+    const workType = workTypes[index];
+    if (!workType) return;
+    const workTypeId = workType.id || workType.workTypeId || index;
+    setSavingWorkTypeId(workTypeId); setError(''); setNotice('');
+    try {
+      await updateSubOrderWorkTypes(selectedDetail.id, [{
+        ...workType,
+        isSaved: true,
+        completedAt: workType.completedAt || null,
+        price: Number(workType.price || 0),
+        extra: Number(workType.extra || 0),
+        crystalUsedPackets: Number(workType.crystalUsedPackets || 0)
+      }]);
+      await loadOrder(selectedOrderId);
+      setNotice(`${workType.name || workType.code || 'Work type'} saved.`);
+    } catch (requestError) {
+      setError(requestError?.message || 'Unable to save this work type.');
+    } finally { setSavingWorkTypeId(null); }
   };
 
   const measurement = selectedDetail?.measurement || {};
@@ -137,8 +153,8 @@ export default function Worksheet() {
       </section>
 
       <section className="worksheet-card worksheet-production">
-        <div className="worksheet-section-title"><div><h2>Production steps</h2><p>Save completion details and charges for each assigned work type.</p></div><button type="button" className="worksheet-save" onClick={save} disabled={saving}><FiSave /> {saving ? 'Saving…' : 'Save worksheet'}</button></div>
-        {workTypes.length ? <div className="worksheet-table-wrap"><table className="worksheet-table"><thead><tr><th>Work type</th><th>Employee</th><th>Completed on</th><th>Charge</th><th>Alter charge</th><th>Crystal used</th><th>Note</th><th>Saved</th></tr></thead><tbody>
+        <div className="worksheet-section-title"><div><h2>Production steps</h2><p>Save each work type after entering its completion details and charges.</p></div></div>
+        {workTypes.length ? <div className="worksheet-table-wrap"><table className="worksheet-table"><thead><tr><th>Work type</th><th>Employee</th><th>Completed on</th><th>Charge</th><th>Alter charge</th><th>Crystal used</th><th>Note</th><th>Action</th></tr></thead><tbody>
           {workTypes.map((item, index) => <tr key={item.id || item.workTypeId || index}>
             <td><strong>{item.name || item.code || `Work type ${index + 1}`}</strong><small>{(item.workDescriptions || []).map(description => description.name).filter(Boolean).join(', ')}</small></td>
             <td><select value={item.completedBy || ''} onChange={event => updateWorkType(index, 'completedBy', event.target.value ? Number(event.target.value) : null)}><option value="">Select employee</option>{employees.map(user => <option key={user.id} value={user.id}>{employeeName(user)}</option>)}</select></td>
@@ -147,10 +163,10 @@ export default function Worksheet() {
             <td><input type="number" min="0" step="0.01" value={item.extra} onChange={event => updateWorkType(index, 'extra', event.target.value)} /></td>
             <td>{String(item.name || '').toLowerCase().includes('crystal') ? <input aria-label="Crystal packets used" type="number" min="0" step="0.01" value={item.crystalUsedPackets} onChange={event => updateWorkType(index, 'crystalUsedPackets', event.target.value)} /> : '—'}</td>
             <td><input aria-label={`${item.name || 'Work type'} note`} value={item.note || ''} onChange={event => updateWorkType(index, 'note', event.target.value)} /></td>
-            <td><label className="worksheet-saved"><input type="checkbox" checked={Boolean(item.isSaved)} onChange={event => updateWorkType(index, 'isSaved', event.target.checked)} /> Done</label></td>
+            <td><button type="button" className="worksheet-row-save" onClick={() => saveWorkType(index)} disabled={savingWorkTypeId !== null}>{savingWorkTypeId === (item.id || item.workTypeId || index) ? <><FiLoader className="worksheet-spin" /> Saving…</> : <><FiSave /> {item.isSaved ? 'Save changes' : 'Save'}</>}</button></td>
           </tr>)}
         </tbody></table></div> : <div className="worksheet-empty">No work types are assigned to this suborder.</div>}
-        <label className="worksheet-note">Model number<input value={modelNo} onChange={event => setModelNo(event.target.value)} /></label>
+        <div className="worksheet-model-row"><label className="worksheet-note">Model number<input value={modelNo} onChange={event => setModelNo(event.target.value)} /></label><button type="button" className="worksheet-save" onClick={save} disabled={saving}><FiSave /> {saving ? 'Saving…' : 'Save measurements'}</button></div>
         <label className="worksheet-note">Suborder note<textarea value={selectedDetail.note || ''} readOnly rows="2" /></label>
       </section>
 

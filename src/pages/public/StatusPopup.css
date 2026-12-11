@@ -46,7 +46,11 @@
 .status-popup__badge { display: inline-flex; justify-content: center; min-width: 72px; padding: 3px 8px; border-radius: 5px; background: #ffc52e; color: #28251c; font-size: .68rem; font-weight: 700; white-space: nowrap; }
 .status-popup__badge--completed { background: var(--success, #25a65a); color: white; }
 .status-popup__badge--in-progress { background: #69a9e9; color: white; }
+.status-popup__badge--packing { background: #8957c7; color: white; }
+.status-popup__badge--delivered { background: #168a72; color: white; }
+.status-popup__badge--altered { background: #b7791f; color: white; }
 .status-popup__badge--cancelled { background: var(--danger, #d9534f); color: white; }
+.status-popup__badge--deleted,.status-popup__badge--unknown { background: #667085; color: white; }
 .status-popup__empty { padding: 28px !important; color: var(--sp-muted); text-align: center !important; }
 .status-popup__note { padding: 8px; border-bottom: 2px solid var(--sp-text); }
 .status-popup__note label { display: block; margin-bottom: 3px; color: var(--sp-muted); font-size: .78rem; }

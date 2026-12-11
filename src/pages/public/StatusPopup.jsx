@@ -18,10 +18,15 @@ function imageUrl(path) {
 
 function displayStatus(value) {
   const status = String(value || 'Active').replaceAll('_', ' ').trim().toLowerCase();
-  if (['completed', 'done', 'finished', 'delivered'].includes(status)) return 'Completed';
-  if (['processing', 'in progress', 'in-progress', 'packing'].includes(status)) return 'In Progress';
+  if (['completed', 'done', 'finished'].includes(status)) return 'Completed';
+  if (['processing', 'in progress', 'in-progress'].includes(status)) return 'In Progress';
+  if (status === 'packing') return 'Packing';
+  if (status === 'delivered') return 'Delivered';
+  if (status === 'altered') return 'Altered';
   if (['cancelled', 'canceled'].includes(status)) return 'Cancelled';
-  return 'Not Started';
+  if (status === 'deleted') return 'Deleted';
+  if (status === 'active') return 'Not Started';
+  return 'Unknown';
 }
 
 function apiStatus(value) {

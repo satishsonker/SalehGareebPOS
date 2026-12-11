@@ -406,6 +406,11 @@
   border-color: #fb923c;
 }
 
+.so-card__status--partialdeleted {
+  color: #6941c6;
+  border-color: #b8a3ef;
+}
+
 .so-card__details {
   display: grid;
   grid-template-columns: 1.4fr 1.2fr 1fr 1fr 1fr 1fr;

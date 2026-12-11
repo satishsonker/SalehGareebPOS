@@ -85,8 +85,22 @@ const isPartialCancelled = order => {
     if (["partialcancelled", "partial cancelled", "partial-cancelled"].includes(normalized)) return true;
 
     const details = Array.isArray(order?.orderDetails) ? order.orderDetails : [];
-    const cancelledCount = details.filter(detail => isCancelled(detail?.statusStr || detail?.status)).length;
+    const cancelledCount = details.filter(detail => {
+        const value = detail?.statusCode ?? detail?.statusStr ?? detail?.status;
+        return Number(value) === 8 || ["cancel", "cancelled", "canceled"].includes(normalizeStatus(value));
+    }).length;
     return cancelledCount > 0 && cancelledCount < details.length;
+};
+
+const isPartialDeleted = order => {
+    const normalized = normalizeStatus(order?.statusStr || order?.status);
+    if (["partialdeleted", "partial deleted", "partial-deleted"].includes(normalized) || Number(order?.status) === 11) return true;
+    const details = Array.isArray(order?.orderDetails) ? order.orderDetails : [];
+    const deletedCount = details.filter(detail => {
+        const value = detail?.statusCode ?? detail?.statusStr ?? detail?.status;
+        return Number(value) === 9 || normalizeStatus(value) === "deleted" || detail?.isDeleted === true;
+    }).length;
+    return deletedCount > 0 && deletedCount < details.length;
 };
 
 const isPartialDelivered = status => {
@@ -122,10 +136,12 @@ const formatAmount = amount =>
 const getStatusLabel = status => {
     const normalized = normalizeStatus(status);
     if ([8, 9].includes(Number(status))) return Number(status) === 9 ? "Deleted" : "Cancelled";
-    if ([10, 11].includes(Number(status))) return "Partial Cancelled";
+    if (Number(status) === 10) return "Partial Cancelled";
+    if (Number(status) === 11) return "Partial Deleted";
 
     if (isPartialDelivered(normalized)) return "Partial Delivered";
     if (["partialcancelled", "partial cancelled", "partial-cancelled"].includes(normalized)) return "Partial Cancelled";
+    if (["partialdeleted", "partial deleted", "partial-deleted"].includes(normalized)) return "Partial Deleted";
     if (normalized === "deleted") return "Deleted";
     if (isCancelled(normalized)) return "Cancelled";
     if (normalized === "active") return "Active";
@@ -285,13 +301,14 @@ function OrderCard({ order, onViewClick, onActionClick, onCustomerHistoryClick }
     const status = normalizeStatus(orderStatus);
     const statusLabel = getStatusLabel(orderStatus);
     const partialCancelled = isPartialCancelled(order);
+    const partialDeleted = isPartialDeleted(order);
 
     return (
         <div
             className="so-card"
             onClick={() => onViewClick(order)}
         >
-            <div className={`so-card__header ${partialCancelled ? "so-card__header--partial-cancelled" : ""}`}>
+            <div className={`so-card__header ${partialCancelled ? "so-card__header--partial-cancelled" : partialDeleted ? "so-card__header--partial-cancelled" : ""}`}>
                 <div className="so-card__order">
                     <span>ORDER NO.</span>
                     <strong>
@@ -307,7 +324,7 @@ function OrderCard({ order, onViewClick, onActionClick, onCustomerHistoryClick }
                     className={`so-card__status so-card__status--${status.replace(
                         /\s+/g,
                         "-"
-                    )} ${partialCancelled ? "so-card__status--partialcancelled" : ""}`}
+                    )} ${partialCancelled ? "so-card__status--partialcancelled" : partialDeleted ? "so-card__status--partialdeleted" : ""}`}
                 >
                     {statusLabel}
                 </div>
