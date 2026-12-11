@@ -23,9 +23,9 @@
 }
 
 @media print {
-  @page payment-receipt { size: A4 portrait; margin: 10mm; }
-  .payment-receipt-print { page: payment-receipt; width: 190mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .payment-receipt-print__sheet { width: 190mm !important; max-width: none !important; margin: 0 !important; }
+  @page payment-receipt { size: A4 portrait; margin: 15mm; }
+  .payment-receipt-print { page: payment-receipt; width: 100% !important; max-width: 180mm !important; margin: 0 auto !important; padding: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .payment-receipt-print__sheet { width: 100% !important; max-width: 180mm !important; margin: 0 auto !important; }
   .payment-receipt-print__brand, .invoice-print__order-meta, .payment-receipt-print__body,
   .payment-receipt-print__details, .payment-receipt-print__amount, .payment-receipt-print__signatures,
   .invoice-print__footer { break-inside: avoid; page-break-inside: avoid; }

@@ -51,7 +51,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
     const handlePrintReceipt = useReactToPrint({
         contentRef: paymentPrintRef,
         documentTitle: `Payment-Receipt-${currentOrder?.orderNo || currentOrder?.id || 'Order'}`,
-        pageStyle: '@page { size: A4; margin: 10mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+        pageStyle: '@page payment-receipt { size: A4 portrait; margin: 15mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
         onAfterPrint: () => setReceiptPayment(null),
         onPrintError: (_location, error) => setPrintError(error?.message || 'Could not open the print dialog.'),
     });
@@ -118,6 +118,27 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
         setPrintError('');
         setReceiptPayment(payment);
     };
+
+    const renderPaymentHistoryCard = (payment, key, showOrder = false) => (
+        <article className="pp-transaction-card" key={key}>
+            <div className="pp-transaction-card__icon"><FiCreditCard /></div>
+            <div className="pp-transaction-card__main">
+                <div className="pp-transaction-card__title">
+                    <strong>{payment.paymentMode || payment.method || 'Payment'}</strong>
+                    <span>{payment.entryType || payment.type || 'Payment'}</span>
+                </div>
+                <div className="pp-transaction-card__meta">
+                    {showOrder && <span><FiFileText /> Order {payment.orderNo || payment.orderId || '—'}</span>}
+                    <span><FiCalendar /> {formatDate(payment.transactionDate || payment.date)}</span>
+                </div>
+                {(payment.remarks || payment.note) && <p className="pp-transaction-card__note">{payment.remarks || payment.note}</p>}
+            </div>
+            <div className="pp-transaction-card__side">
+                <strong className="pp-transaction-card__amount"><DirhamSymbol amount={formatMoney(payment.amount)} /></strong>
+                <button type="button" onClick={() => printPayment(payment)}><FiPrinter /> Receipt</button>
+            </div>
+        </article>
+    );
 
     const rawBalance = useMemo(() => {
         if (!currentOrder) return 0;
@@ -236,19 +257,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                             <h3><FiClock /> Current Order Payment History</h3>
                             <div className="so-modal__items">
                                 {paymentHistory.length > 0 ? (
-                                    paymentHistory.map((payment, index) => (
-                                        <div key={payment.id || `${payment.date || index}-${payment.amount}`} className="so-modal__item">
-                                            <div className="so-modal__item-header pp-payment-entry">
-                                                <span className="pp-payment-entry__icon"><FiCreditCard /></span>
-                                                <strong>{payment.paymentMode || payment.method || 'Cash'}</strong>
-                                                <span className="pp-payment-entry__amount"><DirhamSymbol amount={formatMoney(payment.amount)} /></span>
-                                            </div>
-                                            <p className="pp-payment-entry__date"><FiCalendar /> {formatDate(payment.transactionDate)} • {payment.entryType || 'Payment entry'}</p>
-                                            <div className="so-modal__actions">
-                                                <button type="button" className="so-modal__secondary pp-print-btn" onClick={() => printPayment(payment)}><FiPrinter /> Print Slip</button>
-                                            </div>
-                                        </div>
-                                    ))
+                                    paymentHistory.map((payment, index) => renderPaymentHistoryCard(payment, payment.id || `${payment.date || index}-${payment.amount}`))
                                 ) : (
                                     <div className="so-modal__empty">No payment history available.</div>
                                 )}
@@ -265,22 +274,7 @@ export default function PaymentPopup({ order, onClose, onSaved }) {
                         ) : (
                             <div className="so-modal__items">
                                 {customerPayments.filter(p => p.orderId !== currentOrder.id).length > 0 ? (
-                                    customerPayments.filter(p => p.orderId !== currentOrder.id).map((payment, idx) => (
-                                        <div key={payment.id || idx} className="so-modal__item">
-                                            <div className="so-modal__item-header pp-payment-entry">
-                                                <span className="pp-payment-entry__icon"><FiCreditCard /></span>
-                                                <strong>{payment.paymentMode || payment.method || payment.entryType || payment.type || 'Payment'}</strong>
-                                                <span className="pp-payment-entry__amount"><DirhamSymbol amount={formatMoney(payment.amount)} /></span>
-                                            </div>
-                                            <p>
-                                                <strong>Order:</strong> {payment.orderNo  || '-'} • {formatDate(payment.transactionDate || payment.date)}
-                                            </p>
-                                            <p>{payment.remarks || payment.note || ''}</p>
-                                            <div className="so-modal__actions">
-                                                <button type="button" className="so-modal__secondary pp-print-btn" onClick={() => printPayment(payment)}><FiPrinter /> Print Slip</button>
-                                            </div>
-                                        </div>
-                                    ))
+                                    customerPayments.filter(p => p.orderId !== currentOrder.id).map((payment, idx) => renderPaymentHistoryCard(payment, payment.id || idx, true))
                                 ) : (
                                     <div className="so-modal__empty">No customer payments available.</div>
                                 )}

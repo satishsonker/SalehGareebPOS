@@ -50,9 +50,9 @@
 }
 
 @media print {
-  @page order-invoice { size: A4 portrait; margin: 8mm; }
+  @page order-invoice { size: A4 portrait; margin: 12mm; }
   .invoice-print { page: order-invoice; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; color: #111827 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .invoice-print__sheet { width: 100% !important; max-width: none !important; margin: 0 !important; }
+  .invoice-print__sheet { width: 100% !important; max-width: 180mm !important; margin: 0 auto !important; }
   .invoice-lines { width: 100% !important; }
   .invoice-lines thead { display: table-header-group; }
   .invoice-lines tr, .invoice-totals, .invoice-print__signature { break-inside: avoid; page-break-inside: avoid; }

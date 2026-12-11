@@ -125,15 +125,15 @@
 .modal-container:has(.measurement-popup) .modal-content { padding: 16px 20px; }
 
 @media print {
-  @page measurement-slip { size: 4in 6in; margin: 0; }
-  body.measurement-printing { width: 4in !important; min-width: 4in !important; height: 6in !important; min-height: 6in !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  @page measurement-slip { size: 4in 6in; margin: .1in; }
+  body.measurement-printing { width: 3.8in !important; min-width: 3.8in !important; height: 5.8in !important; min-height: 5.8in !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   body.measurement-printing * { visibility: hidden !important; }
   body.measurement-printing .measurement-print-sheet,
   body.measurement-printing .measurement-print-sheet * { visibility: visible !important; }
-  body.measurement-printing .measurement-print-sheet { display: block !important; position: fixed !important; inset: 0 auto auto 0 !important; width: 4in !important; margin: 0 !important; padding: 0 !important; color: #182638 !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
-  .measurement-print-page { page: measurement-slip; position: relative !important; box-sizing: border-box !important; width: 4in !important; height: 6in !important; overflow: hidden !important; break-after: page !important; page-break-after: always !important; }
+  body.measurement-printing .measurement-print-sheet { display: block !important; position: fixed !important; inset: 0 auto auto 0 !important; width: 3.8in !important; margin: 0 !important; padding: 0 !important; color: #182638 !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
+  .measurement-print-page { page: measurement-slip; position: relative !important; box-sizing: border-box !important; width: 3.8in !important; height: 5.8in !important; overflow: hidden !important; break-after: page !important; page-break-after: always !important; }
   .measurement-print-page:last-child { break-after: auto !important; page-break-after: auto !important; }
-  .measurement-print-slip { position: absolute !important; top: 0 !important; left: 4in !important; transform: rotate(90deg) !important; transform-origin: top left !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; width: 6in !important; height: 4in !important; overflow: hidden !important; padding: .12in !important; border: 2px solid #111 !important; border-radius: .25in !important; background: #fff !important; }
+  .measurement-print-slip { position: absolute !important; top: 0 !important; left: 3.8in !important; transform: rotate(90deg) !important; transform-origin: top left !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; width: 5.8in !important; height: 3.8in !important; overflow: hidden !important; padding: .1in !important; border: 2px solid #111 !important; border-radius: .2in !important; background: #fff !important; }
   .measurement-print-slip__header { display: grid !important; grid-template-columns: 1fr auto !important; align-items: center !important; min-height: .38in !important; padding: 0 .12in .04in !important; border-bottom: 2px solid #111 !important; }
   .measurement-print-slip__header strong { font-size: 15pt !important; }
   .measurement-print-slip__header b { font-size: 19pt !important; }
