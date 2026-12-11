@@ -7,7 +7,7 @@ import {
 import { useNotification } from '../../../components/Notification';
 import Modal from '../../../components/Modal/Modal';
 import DirhamSymbol from '../../../components/Symbols/DirhamSymbol';
-import { cancelOrderItem, getOrderById, getOrders } from '../../../services/api/ordersApi';
+import { cancelOrder, cancelOrderItem, getOrderById, getOrders } from '../../../services/api/ordersApi';
 import './CancelOrders.css';
 
 const PAGE_SIZE = 10;
@@ -172,14 +172,20 @@ function CancelOrders() {
     let completed = 0;
     let cancellationError = null;
     try {
-      for (const item of targetSuborders) {
-        try {
-          const response = await cancelOrderItem(item.id, { reason: reason.trim(), quantity: 1 });
-          if (response?.success === false) throw new Error(response.message || `Could not cancel ${item.orderNo || 'suborder'}.`);
-          completed += 1;
-        } catch (requestError) {
-          cancellationError = requestError;
-          break;
+      if (mode === 'order') {
+        const response = await cancelOrder(selectedOrder.id, { reason: reason.trim() });
+        if (response?.success === false) throw new Error(response.message || 'Could not cancel this order.');
+        completed = targetSuborders.length;
+      } else {
+        for (const item of targetSuborders) {
+          try {
+            const response = await cancelOrderItem(item.id, { reason: reason.trim(), quantity: 1 });
+            if (response?.success === false) throw new Error(response.message || `Could not cancel ${item.orderNo || 'suborder'}.`);
+            completed += 1;
+          } catch (requestError) {
+            cancellationError = requestError;
+            break;
+          }
         }
       }
 
@@ -200,6 +206,8 @@ function CancelOrders() {
       ]);
       if (refreshed[0].status === 'fulfilled') setSelectedOrder(refreshed[0].value);
       else if (completed) showError('Cancellation was saved, but the updated order could not be loaded.');
+    } catch (requestError) {
+      showError(requestError?.message || 'Cancellation failed.');
     } finally {
       setSaving(false);
     }
@@ -261,8 +269,8 @@ function CancelOrders() {
             </dl>
           </div>}
 
-          {!orderIsActive && <div className="cancel-notice cancel-notice--blocked"><FiAlertCircle /><span>This order is not active, so it cannot be cancelled.</span></div>}
-          {orderIsActive && activeSuborders.length === 0 && <div className="cancel-notice cancel-notice--blocked"><FiAlertCircle /><span>This order has no active suborders to cancel.</span></div>}
+          {activeSuborders.length === 0 && <div className="cancel-notice cancel-notice--blocked"><FiAlertCircle /><span>This order has no active suborders to cancel.</span></div>}
+          {activeSuborders.length > 0 && !orderIsActive && <div className="cancel-notice"><FiAlertCircle /><span>The order has started; you can still cancel individual suborders that remain Active.</span></div>}
 
           {orderIsActive && activeSuborders.length > 0 && (
             <div className="cancel-mode-options">
@@ -288,7 +296,7 @@ function CancelOrders() {
               const history = Array.isArray(item.orderStatusHistory) ? item.orderStatusHistory : [];
               return <article key={item.id || index} className={`cancel-suborder-wrap ${cancelled ? 'cancel-suborder-wrap--cancelled' : ''}`}>
                 <div className={`cancel-suborder ${active ? 'cancel-suborder--selectable' : 'cancel-suborder--locked'} ${checked && active ? 'is-selected' : ''}`}>
-                  {active && orderIsActive ? <input aria-label={`Select ${item.orderNo || `suborder ${index + 1}`} for cancellation`} type="checkbox" checked={Boolean(checked)} disabled={mode === 'order' || saving} onChange={() => toggleSuborder(item.id)} /> : <span className="cancel-suborder__check">{cancelled ? <FiXSquare /> : <FiCheckSquare />}</span>}
+                  {active ? <input aria-label={`Select ${item.orderNo || `suborder ${index + 1}`} for cancellation`} type="checkbox" checked={Boolean(checked)} disabled={mode === 'order' || saving} onChange={() => toggleSuborder(item.id)} /> : <span className="cancel-suborder__check">{cancelled ? <FiXSquare /> : <FiCheckSquare />}</span>}
                   <span className="cancel-suborder__body"><strong>{item.orderNo || `Suborder ${index + 1}`}</strong><small>{item.description || 'No description'} · <DirhamSymbol amount={money(item.totalAmount ?? item.subtotalAmount)} /></small></span>
                   <span className={`cancel-status ${cancelled ? 'cancel-status--cancelled' : active ? 'cancel-status--active' : 'cancel-status--inactive'}`}>{item.status || item.statusStr || 'Unknown'}</span>
                   <button type="button" className="cancel-suborder__details" aria-expanded={expanded} onClick={() => setExpandedSuborderId(expanded ? null : item.id)}><span>{expanded ? <FiEyeOff /> : <FiEye />}</span>{expanded ? 'Hide details' : 'View details'}</button>

@@ -41,7 +41,7 @@ export const suggestDeliveryDate = (data) => post('/orders/suggest-delivery-date
 
 export const updateOrder = (id, data) => put(`/orders/${id}`, data);
 
-export const cancelOrder = (id) => put(`/orders/${id}/cancel`);
+export const cancelOrder = (id, data) => put(`/orders/${id}/cancel`, data);
 
 export const cancelOrderItem = (itemId, data) => post(`/orders/items/${itemId}/cancel`, data);
 
