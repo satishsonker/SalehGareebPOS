@@ -3,6 +3,7 @@ import { FiClipboard, FiLoader, FiPrinter, FiRefreshCw, FiSave } from 'react-ico
 import { getOrders, getOrderById, updateItemMeasurement, updateSubOrderWorkTypes } from '../../services/api/ordersApi';
 import { getUsers } from '../../services/api/usersApi';
 import DirhamSymbol from '../../components/Symbols/DirhamSymbol';
+import Select from '../../components/Select/Select';
 import { apiBasePath } from '../../services/api/commonApi';
 import './Worksheet.css';
 import { commonLogic } from '../../utils/commonLogic';
@@ -129,12 +130,8 @@ export default function Worksheet() {
     </header>
 
     <section className="worksheet-card worksheet-selectors">
-      <label>Order<select value={selectedOrderId} onChange={event => loadOrder(event.target.value)}>
-        <option value="">Select an order</option>{orders.map(item => <option key={item.id} value={item.id}>{item.orderNo} · {item.customerName}</option>)}
-      </select></label>
-      <label>Suborder<select value={selectedDetailId} onChange={event => setSelectedDetailId(event.target.value)} disabled={!order}>
-        <option value="">Select a suborder</option>{activeSubOrders.map(item => <option key={item.id} value={item.id}>{item.orderNo}</option>)}
-      </select></label>
+      <div className="worksheet-selector"><Select label="Order" value={selectedOrderId || null} onChange={value => loadOrder(value || '')} placeholder="Select an order" searchPlaceholder="Search by order or customer" showSearch clearable={false} options={orders.map(item => ({ value: String(item.id), label: `${item.orderNo || `Order ${item.id}`} · ${item.customerName || 'No customer'}` }))} noResultsMessage="No orders match your search" /></div>
+      <div className="worksheet-selector"><Select label="Suborder" value={selectedDetailId || null} onChange={value => setSelectedDetailId(value || '')} placeholder="Select a suborder" searchPlaceholder="Search suborders" showSearch clearable={false} disabled={!order} options={activeSubOrders.map(item => ({ value: String(item.id), label: item.orderNo || `Suborder ${item.id}` }))} noResultsMessage="No active suborders match your search" /></div>
       {selectedDetail && <div className="worksheet-metrics"><span>Subtotal<strong><DirhamSymbol amount={money(selectedDetail.subtotalAmount)} /></strong></span><span>Work charges<strong><DirhamSymbol amount={money(labourTotal)} /></strong></span><span>Estimated margin<strong><DirhamSymbol amount={money(Number(selectedDetail.subtotalAmount || 0) - labourTotal)} /></strong></span></div>}
     </section>
 
@@ -158,7 +155,7 @@ export default function Worksheet() {
         {workTypes.length ? <div className="worksheet-table-wrap"><table className="worksheet-table"><thead><tr><th>Work type</th><th>Employee</th><th>Completed on</th><th>Charge</th><th>Alter charge</th><th>Crystal used</th><th>Note</th><th>Action</th></tr></thead><tbody>
           {workTypes.map((item, index) => <tr key={item.id || item.workTypeId || index}>
             <td><strong>{item.name || item.code || `Work type ${index + 1}`}</strong><small>{(item.workDescriptions || []).map(description => description.name).filter(Boolean).join(', ')}</small></td>
-            <td><select value={item.completedBy || ''} onChange={event => updateWorkType(index, 'completedBy', event.target.value ? Number(event.target.value) : null)}><option value="">Select employee</option>{employees.map(user => <option key={user.id} value={user.id}>{employeeName(user)}</option>)}</select></td>
+            <td><Select className="worksheet-employee-select" aria-label={`Employee for ${item.name || 'work type'}`} value={item.completedBy ? String(item.completedBy) : null} onChange={value => updateWorkType(index, 'completedBy', value ? Number(value) : null)} placeholder="Select employee" searchPlaceholder="Search employees" showSearch clearable options={employees.map(user => ({ value: String(user.id), label: employeeName(user) }))} noResultsMessage="No employees match your search" maxHeight={260} /></td>
             <td><input type="date" value={dateValue(item.completedAt)} onChange={event => updateWorkType(index, 'completedAt', event.target.value)} /></td>
             <td><input type="number" min="0" step="0.01" value={item.price} onChange={event => updateWorkType(index, 'price', event.target.value)} /></td>
             <td><input type="number" min="0" step="0.01" value={item.extra} onChange={event => updateWorkType(index, 'extra', event.target.value)} /></td>

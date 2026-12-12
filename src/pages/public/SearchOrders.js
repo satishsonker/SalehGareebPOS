@@ -503,6 +503,7 @@ function SearchOrders() {
     const [customerHistoryOpen, setCustomerHistoryOpen] = useState(false);
     const [customerHistoryLoading, setCustomerHistoryLoading] = useState(false);
     const [customerHistory, setCustomerHistory] = useState([]);
+    const [customerHistoryCustomer, setCustomerHistoryCustomer] = useState(null);
     const [customerHistoryError, setCustomerHistoryError] = useState('');
     const [deliveryIds, setDeliveryIds] = useState([]);
     const [deliveryPayment, setDeliveryPayment] = useState({ amount: '', mode: 'Cash', reference: '' });
@@ -600,6 +601,7 @@ function SearchOrders() {
     };
 
     const handleCustomerHistoryClick = async order => {
+        setCustomerHistoryCustomer(order);
         setCustomerHistoryOpen(true);
         setCustomerHistoryLoading(true);
         setCustomerHistoryError('');
@@ -1026,12 +1028,26 @@ function SearchOrders() {
             )}
             <Modal isOpen={customerHistoryOpen} onClose={() => setCustomerHistoryOpen(false)} title="Customer Balance & Order History" size="xlarge" className="so-modal">
                 {customerHistoryLoading ? <div className="so-state"><div className="so-spinner" /><span>Loading customer orders…</span></div> : customerHistoryError ? <div className="so-modal__error">{customerHistoryError}</div> : <div className="so-customer-history">
-                    <div className="so-customer-history__total"><span>Total customer balance</span><strong><DirhamSymbol amount={formatAmount(customerHistory.reduce((sum, item) => sum + Number(item.balanceDue || 0), 0))} /></strong></div>
-                    {customerHistory.map(order => <article className="so-customer-history__order" key={order.id}>
-                        <header><strong>#{order.orderNo}</strong><span>{getStatusLabel(order.statusStr || order.status)}</span><b>Balance <DirhamSymbol amount={formatAmount(order.balanceDue)} /></b></header>
-                        <small>{formatDate(order.orderDate)} · Total <DirhamSymbol amount={formatAmount(order.totalInvoiced)} /> · Paid <DirhamSymbol amount={formatAmount(order.totalPaid)} /></small>
-                        <div className="so-customer-history__items">{(order.orderDetails || []).map(item => <span key={item.id}>{item.orderNo}: {getStatusLabel(item.statusStr || item.status)}{item.packingType ? ` · ${item.packingType}` : ''} · <DirhamSymbol amount={formatAmount(item.totalAmount)} /></span>)}</div>
-                    </article>)}
+                    {(() => {
+                        const totals = customerHistory.reduce((sum, item) => ({
+                            invoiced: sum.invoiced + Number(item.totalInvoiced ?? item.totalAmount ?? 0),
+                            paid: sum.paid + Number(item.totalPaid ?? item.advanceAmount ?? 0),
+                            balance: sum.balance + Number(item.balanceDue ?? item.balanceAmount ?? 0)
+                        }), { invoiced: 0, paid: 0, balance: 0 });
+                        return <>
+                            <div className="so-customer-history__customer"><div className="so-customer-history__avatar">{(customerHistoryCustomer?.customerName || 'C').trim().charAt(0).toUpperCase()}</div><div><span>Customer account</span><strong>{customerHistoryCustomer?.customerName || 'Customer'}</strong><small>{customerHistory.length} {customerHistory.length === 1 ? 'order' : 'orders'} on record</small></div></div>
+                            <section className="so-customer-history__summary" aria-label="Customer account summary">
+                                <div><span>Total invoiced</span><strong><DirhamSymbol amount={formatAmount(totals.invoiced)} /></strong></div>
+                                <div><span>Total paid</span><strong><DirhamSymbol amount={formatAmount(totals.paid)} /></strong></div>
+                                <div className="is-balance"><span>Outstanding balance</span><strong><DirhamSymbol amount={formatAmount(totals.balance)} /></strong></div>
+                            </section>
+                            <div className="so-customer-history__section-heading"><div><h3>Order history</h3><p>Payment and production details for each order</p></div><span>{customerHistory.length} total</span></div>
+                            <div className="so-customer-history__list">{customerHistory.map(order => <article className="so-customer-history__order" key={order.id}>
+                                <header><div><strong>#{order.orderNo || order.id}</strong><small>{formatDate(order.orderDate)}</small></div><span className="so-customer-history__status">{getStatusLabel(order.statusStr || order.status)}</span></header>
+                                <div className="so-customer-history__order-totals"><div><span>Order total</span><strong><DirhamSymbol amount={formatAmount(order.totalInvoiced ?? order.totalAmount)} /></strong></div><div><span>Paid</span><strong><DirhamSymbol amount={formatAmount(order.totalPaid ?? order.advanceAmount)} /></strong></div><div className="is-balance"><span>Balance due</span><strong><DirhamSymbol amount={formatAmount(order.balanceDue ?? order.balanceAmount)} /></strong></div></div>
+                            </article>)}</div>
+                        </>;
+                    })()}
                     {!customerHistory.length && <div className="so-modal__empty">No customer orders found.</div>}
                 </div>}
             </Modal>
